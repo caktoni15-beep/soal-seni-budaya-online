@@ -1,0 +1,2005 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CBT ASAS 1 Seni Rupa - SMP NU-1 Gresik</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        nu: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#16a34a',
+                            600: '#15803d',
+                            700: '#166534',
+                            800: '#14532d',
+                            900: '#052e16',
+                        },
+                        gold: {
+                            400: '#facc15',
+                            500: '#eab308',
+                            600: '#ca8a04',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            user-select: none; /* Mencegah copy-paste soal oleh siswa */
+            -webkit-user-select: none;
+        }
+        /* Izinkan seleksi teks hanya di input/textarea dan area admin */
+        input, textarea, select, .admin-selectable {
+            user-select: text !important;
+            -webkit-user-select: text !important;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- ==================== MODAL NOTIFIKASI / ALERT KUSTOM ==================== -->
+    <div id="customModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-100 transform transition-all">
+            <div id="modalHeader" class="px-6 py-4 bg-nu-700 text-white flex items-center gap-3">
+                <i id="modalIcon" class="fas fa-info-circle text-xl text-gold-400"></i>
+                <h3 id="modalTitle" class="font-bold text-lg">Informasi</h3>
+            </div>
+            <div class="p-6">
+                <p id="modalMessage" class="text-slate-600 text-sm leading-relaxed"></p>
+            </div>
+            <div id="modalFooter" class="px-6 py-3 bg-slate-50 flex justify-end gap-2 border-t border-slate-100">
+                <button id="modalCancelBtn" class="hidden px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-200 transition">Batal</button>
+                <button id="modalConfirmBtn" class="px-5 py-2 rounded-xl text-sm font-semibold bg-nu-700 text-white hover:bg-nu-800 transition shadow-sm">Mengerti</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL DETAIL JAWABAN (ADMIN) ==================== -->
+    <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden border border-slate-200">
+            <div class="px-6 py-4 bg-nu-800 text-white flex items-center justify-between">
+                <div>
+                    <h3 class="font-bold text-lg flex items-center gap-2">
+                        <i class="fas fa-file-alt text-gold-400"></i>
+                        Detail Lembar Jawaban Siswa
+                    </h3>
+                    <p id="detailStudentInfo" class="text-xs text-nu-100 mt-0.5"></p>
+                </div>
+                <button onclick="closeDetailModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div id="detailModalContent" class="p-6 overflow-y-auto space-y-6 admin-selectable flex-1 bg-slate-50">
+                <!-- Konten detail diisi via JS -->
+            </div>
+            <div class="px-6 py-4 bg-white border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <label class="text-sm font-semibold text-slate-700">Nilai Uraian (No. 31-35, Maks 30):</label>
+                    <input type="number" id="manualEssayScoreInput" min="0" max="30" class="w-24 px-3 py-1.5 border border-slate-300 rounded-lg text-sm font-bold text-nu-800 focus:ring-2 focus:ring-nu-500 outline-none" placeholder="0-30">
+                    <button id="saveEssayScoreBtn" class="px-4 py-1.5 bg-nu-600 hover:bg-nu-700 text-white text-sm font-semibold rounded-lg transition shadow-sm">
+                        <i class="fas fa-save mr-1"></i> Simpan Nilai Akhir
+                    </button>
+                </div>
+                <button onclick="closeDetailModal()" class="px-5 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 text-sm font-semibold rounded-xl transition">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== HEADER SEKOLAH ==================== -->
+    <header class="bg-gradient-to-r from-nu-900 via-nu-800 to-nu-700 text-white shadow-lg border-b-4 border-gold-400 sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <!-- Lambang/Badge Sekolah SVG -->
+                <div class="w-12 h-12 rounded-xl bg-white p-1.5 shadow-md flex items-center justify-center shrink-0">
+                    <svg viewBox="0 0 100 100" class="w-full h-full">
+                        <polygon points="50,3 95,35 78,92 22,92 5,35" fill="#15803d" stroke="#eab308" stroke-width="5"/>
+                        <circle cx="50" cy="52" r="28" fill="#ffffff"/>
+                        <text x="50" y="46" font-size="11" font-weight="bold" text-anchor="middle" fill="#14532d">SMP NU</text>
+                        <text x="50" y="64" font-size="18" font-weight="900" text-anchor="middle" fill="#15803d">1</text>
+                        <rect x="24" y="70" width="52" height="12" rx="3" fill="#dc2626"/>
+                        <text x="50" y="79" font-size="8" font-weight="bold" text-anchor="middle" fill="#ffffff">GRESIK</text>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-extrabold text-base sm:text-lg tracking-wide text-white">SMP NU – 1 GRESIK</h1>
+                        <span class="hidden sm:inline-block px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-gold-400 text-nu-900 rounded-full">CBT Online</span>
+                    </div>
+                    <p class="text-xs text-nu-100 font-medium">ASAS 1 Tahun Ajaran 2026/2027 • <span class="text-gold-400 font-semibold">Seni Rupa • Kelas VII</span></p>
+                </div>
+            </div>
+
+            <!-- Timer & Info Siswa saat Ujian Berlangsung -->
+            <div id="examHeaderControls" class="hidden items-center gap-3">
+                <div class="hidden md:block text-right">
+                    <p id="headerStudentName" class="text-xs font-bold text-white"></p>
+                    <p id="headerStudentClass" class="text-[11px] text-nu-100"></p>
+                </div>
+                <div class="bg-nu-950/60 border border-gold-400/50 px-3.5 py-1.5 rounded-xl flex items-center gap-2 shadow-inner">
+                    <i class="fas fa-clock text-gold-400 animate-pulse"></i>
+                    <div>
+                        <span class="block text-[9px] uppercase tracking-wider text-nu-200 leading-none">Sisa Waktu</span>
+                        <span id="timerDisplay" class="font-mono font-extrabold text-base sm:text-lg text-gold-400 leading-tight">60:00</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status Koneksi Database -->
+            <div id="dbStatusBadge" class="flex items-center gap-1.5 text-xs bg-white/10 px-3 py-1.5 rounded-full border border-white/15">
+                <span id="dbStatusDot" class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+                <span id="dbStatusText" class="text-nu-50 font-medium">Menghubungkan Server...</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== HALAMAN 1: LOGIN (SISWA & ADMIN) ==================== -->
+    <main id="loginView" class="flex-1 flex items-center justify-center p-4 sm:p-6">
+        <div class="w-full max-w-md bg-white rounded-3xl shadow-xl border border-slate-200/80 overflow-hidden">
+            <!-- Banner Peringatan Pelanggaran (Jika siswa dikeluarkan karena pindah app/tab) -->
+            <div id="violationBanner" class="hidden bg-red-600 text-white px-5 py-3.5 text-xs leading-relaxed border-b border-red-700">
+                <div class="flex items-start gap-2.5">
+                    <i class="fas fa-shield-alt text-lg mt-0.5 text-gold-400"></i>
+                    <div>
+                        <p class="font-bold uppercase tracking-wide">Peringatan Keamanan Ujian!</p>
+                        <p id="violationBannerText" class="mt-0.5 text-red-100">Anda terdeteksi meninggalkan halaman ujian / membuka aplikasi lain. Sesi ujian otomatis ditutup dan Anda dikembalikan ke halaman login.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Switcher Role -->
+            <div class="grid grid-cols-2 bg-slate-100 p-1.5 m-5 rounded-2xl border border-slate-200/60">
+                <button id="tabStudentBtn" onclick="switchLoginRole('student')" class="py-2.5 px-4 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 bg-white text-nu-800 shadow-sm">
+                    <i class="fas fa-user-graduate text-nu-600"></i> Login Siswa
+                </button>
+                <button id="tabAdminBtn" onclick="switchLoginRole('admin')" class="py-2.5 px-4 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 text-slate-500 hover:text-slate-700">
+                    <i class="fas fa-user-shield"></i> Login Admin
+                </button>
+            </div>
+
+            <!-- Form Login Siswa -->
+            <form id="studentLoginForm" class="px-6 pb-7 space-y-4">
+                <div class="text-center mb-2">
+                    <h2 class="text-xl font-extrabold text-slate-800">Identitas Peserta Ujian</h2>
+                    <p class="text-xs text-slate-500 mt-1">Masukkan data diri dengan benar sebelum memulai ujian.</p>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Nama Lengkap Siswa</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400"><i class="fas fa-user"></i></span>
+                        <input type="text" id="studentName" required placeholder="Contoh: Ahmad Fauzi" class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium focus:bg-white focus:ring-2 focus:ring-nu-500 focus:border-nu-500 outline-none transition">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Kelas</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400"><i class="fas fa-chalkboard"></i></span>
+                            <input type="text" id="studentClass" required placeholder="Contoh: 7A" class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium focus:bg-white focus:ring-2 focus:ring-nu-500 focus:border-nu-500 outline-none transition">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Nomor Absen</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400"><i class="fas fa-list-ol"></i></span>
+                            <input type="number" id="studentAbsent" required min="1" max="60" placeholder="Contoh: 12" class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium focus:bg-white focus:ring-2 focus:ring-nu-500 focus:border-nu-500 outline-none transition">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Aturan Ujian Singkat -->
+                <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 text-xs text-amber-900 space-y-1.5">
+                    <p class="font-bold flex items-center gap-1.5 text-amber-800">
+                        <i class="fas fa-exclamation-triangle text-amber-600"></i> Tata Tertib & Keamanan Ujian:
+                    </p>
+                    <ul class="list-disc pl-4 space-y-1 text-[11px] text-amber-800/90">
+                        <li>Waktu pengerjaan <strong>60 menit</strong> (35 soal).</li>
+                        <li><strong>Dilarang membuka aplikasi lain, pindah tab, atau keluar layar ujian.</strong> Jika terdeteksi, ujian otomatis tertutup dan kembali ke login.</li>
+                        <li>Kesempatan login/mengerjakan dibatasi maksimal <strong>2 kali</strong>.</li>
+                    </ul>
+                </div>
+
+                <button type="submit" id="startExamBtn" class="w-full py-3 px-5 bg-gradient-to-r from-nu-700 to-nu-600 hover:from-nu-800 hover:to-nu-700 text-white font-bold rounded-xl shadow-lg shadow-nu-700/25 transition flex items-center justify-center gap-2 text-sm">
+                    <span>Mulai Kerjakan Ujian</span>
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+            </form>
+
+            <!-- Form Login Admin (Hanya menampilkan Password) -->
+            <form id="adminLoginForm" class="hidden px-6 pb-7 space-y-4">
+                <div class="text-center mb-2">
+                    <div class="w-12 h-12 bg-nu-100 text-nu-700 rounded-2xl flex items-center justify-center mx-auto mb-2">
+                        <i class="fas fa-lock text-xl"></i>
+                    </div>
+                    <h2 class="text-xl font-extrabold text-slate-800">Akses Guru / Admin</h2>
+                    <p class="text-xs text-slate-500 mt-1">Masukkan kata sandi administrator untuk mengelola hasil dan akses siswa.</p>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Password Admin</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400"><i class="fas fa-key"></i></span>
+                        <input type="password" id="adminPasswordInput" required placeholder="Masukkan password..." class="w-full pl-10 pr-10 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium focus:bg-white focus:ring-2 focus:ring-nu-500 focus:border-nu-500 outline-none transition">
+                        <button type="button" onclick="toggleAdminPass()" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600">
+                            <i id="adminEyeIcon" class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full py-3 px-5 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-xl shadow-lg transition flex items-center justify-center gap-2 text-sm">
+                    <i class="fas fa-sign-in-alt"></i>
+                    <span>Masuk Dashboard Admin</span>
+                </button>
+            </form>
+        </div>
+    </main>
+
+    <!-- ==================== HALAMAN 2: RUANG UJIAN SISWA ==================== -->
+    <section id="examView" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            
+            <!-- Kolom Kiri: Area Soal Utama -->
+            <div class="lg:col-span-8 bg-white rounded-3xl shadow-md border border-slate-200 overflow-hidden flex flex-col">
+                <!-- Header Nomor & Jenis Soal -->
+                <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <span id="questionNumberBadge" class="px-3.5 py-1 bg-nu-700 text-white font-extrabold text-sm rounded-xl shadow-sm">Soal No. 1</span>
+                        <span id="questionTypeBadge" class="px-3 py-1 bg-gold-400/20 text-nu-900 border border-gold-400/50 font-semibold text-xs rounded-lg">Pilihan Ganda</span>
+                    </div>
+                    <span class="text-xs font-medium text-slate-500">Total: 35 Soal</span>
+                </div>
+
+                <!-- Konten Soal & Bacaan -->
+                <div id="questionContainer" class="p-6 space-y-5 flex-1">
+                    <!-- Diisi dinamis oleh JavaScript -->
+                </div>
+
+                <!-- Navigasi Bawah (Sebelumnya / Berikutnya / Kirim Jawaban di No. 35) -->
+                <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-3">
+                    <button id="prevQuestionBtn" onclick="navigateQuestion(-1)" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-2">
+                        <i class="fas fa-chevron-left"></i> Sebelumnya
+                    </button>
+
+                    <div class="text-xs text-slate-500 font-medium hidden sm:block">
+                        Terjawab: <span id="answeredCountText" class="font-bold text-nu-700">0</span> / 35
+                    </div>
+
+                    <button id="nextQuestionBtn" onclick="navigateQuestion(1)" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-nu-700 text-white hover:bg-nu-800 transition flex items-center gap-2 shadow-sm">
+                        <span>Selanjutnya</span> <i class="fas fa-chevron-right"></i>
+                    </button>
+
+                    <!-- TOMBOL KIRIM JAWABAN (HANYA MUNCUL DI NOMOR TERAKHIR: NO. 35) -->
+                    <button id="submitExamBtn" onclick="confirmSubmitExam()" class="hidden px-6 py-2.5 rounded-xl text-sm font-extrabold bg-gradient-to-r from-emerald-600 to-nu-700 hover:from-emerald-700 hover:to-nu-800 text-white transition flex items-center gap-2 shadow-lg shadow-nu-700/30">
+                        <i class="fas fa-paper-plane"></i>
+                        <span>Kirim Jawaban</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Kolom Kanan: Navigasi Nomor Soal (1 - 35) -->
+            <div class="lg:col-span-4 bg-white rounded-3xl shadow-md border border-slate-200 p-5 sticky top-24">
+                <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
+                    <h3 class="font-bold text-sm text-slate-800 flex items-center gap-2">
+                        <i class="fas fa-th text-nu-600"></i> Navigasi Nomor Soal
+                    </h3>
+                    <span id="attemptBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-nu-100 text-nu-800">Percobaan 1/2</span>
+                </div>
+
+                <!-- Grid Nomor Soal -->
+                <div id="questionGrid" class="grid grid-cols-7 gap-2 mb-4">
+                    <!-- 35 tombol nomor soal diisi via JS -->
+                </div>
+
+                <!-- Legenda -->
+                <div class="grid grid-cols-3 gap-2 text-[11px] text-slate-600 pt-3 border-t border-slate-100">
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-3 h-3 rounded bg-nu-600 inline-block"></span> Dijawab
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-3 h-3 rounded border-2 border-gold-500 bg-gold-50 inline-block"></span> Aktif
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-3 h-3 rounded bg-slate-100 border border-slate-300 inline-block"></span> Kosong
+                    </div>
+                </div>
+
+                <div class="mt-4 p-3 bg-slate-50 rounded-xl border border-slate-200/70 text-[11px] text-slate-500 leading-relaxed">
+                    <i class="fas fa-info-circle text-nu-600 mr-1"></i>
+                    Tombol <strong>Kirim Jawaban</strong> tersedia pada halaman soal nomor terakhir (<strong>No. 35</strong>). Pastikan seluruh soal telah terisi sebelum mengirim.
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== HALAMAN 3: KONFIRMASI SELESAI (TANPA KUNCI/NILAI) ==================== -->
+    <section id="completedView" class="hidden flex-1 flex items-center justify-center p-4">
+        <div class="max-w-md w-full bg-white rounded-3xl shadow-xl border border-slate-200 p-8 text-center space-y-5">
+            <div class="w-20 h-20 bg-nu-100 text-nu-600 rounded-full flex items-center justify-center mx-auto shadow-inner">
+                <i class="fas fa-check-circle text-4xl"></i>
+            </div>
+            <div>
+                <h2 class="text-2xl font-extrabold text-slate-800">Ujian Telah Selesai!</h2>
+                <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+                    Terima kasih, <strong id="completedStudentName" class="text-nu-800"></strong> (<span id="completedStudentClass"></span>). Jawaban Anda telah berhasil dikirim dan tersimpan dengan aman di database sekolah.
+                </p>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-xs text-slate-500">
+                Hasil penilaian akan diumumkan oleh Guru Mata Pelajaran Seni Rupa SMP NU – 1 Gresik. Silakan tutup halaman ini atau kembali ke beranda.
+            </div>
+            <button onclick="returnToHomeFromCompleted()" class="w-full py-3 px-5 bg-nu-700 hover:bg-nu-800 text-white font-bold rounded-xl transition shadow-md text-sm">
+                Kembali ke Halaman Login
+            </button>
+        </div>
+    </section>
+
+    <!-- ==================== HALAMAN 4: DASHBOARD ADMIN ==================== -->
+    <section id="adminView" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-6 admin-selectable">
+        <!-- Header Dashboard -->
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-6 flex flex-wrap items-center justify-between gap-4">
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-0.5 bg-nu-100 text-nu-800 font-bold text-xs rounded-full">Panel Guru / Administrator</span>
+                    <span class="text-xs text-slate-400">Real-Time Cloud Database</span>
+                </div>
+                <h2 class="text-2xl font-extrabold text-slate-800 mt-1">Dashboard Monitoring & Hasil ASAS 1 Seni Rupa</h2>
+                <p class="text-xs text-slate-500">Kelola nilai siswa, lihat detail jawaban beserta kunci jawaban, serta atur pembukaan akses pengerjaan siswa.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5">
+                <button onclick="exportResultsCSV()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-sm transition flex items-center gap-2">
+                    <i class="fas fa-file-excel"></i> Export Nilai (CSV)
+                </button>
+                <button onclick="logoutAdmin()" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-xl shadow-sm transition flex items-center gap-2">
+                    <i class="fas fa-sign-out-alt"></i> Keluar Admin
+                </button>
+            </div>
+        </div>
+
+        <!-- Statistik Ringkas -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4">
+                <div class="w-12 h-12 rounded-2xl bg-nu-100 text-nu-700 flex items-center justify-center text-xl"><i class="fas fa-users"></i></div>
+                <div>
+                    <p class="text-xs font-semibold text-slate-500">Total Siswa Terdaftar</p>
+                    <p id="statTotalStudents" class="text-2xl font-extrabold text-slate-800">0</p>
+                </div>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4">
+                <div class="w-12 h-12 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center text-xl"><i class="fas fa-file-signature"></i></div>
+                <div>
+                    <p class="text-xs font-semibold text-slate-500">Lembar Jawaban Masuk</p>
+                    <p id="statTotalSubmissions" class="text-2xl font-extrabold text-slate-800">0</p>
+                </div>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4">
+                <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-xl"><i class="fas fa-lock"></i></div>
+                <div>
+                    <p class="text-xs font-semibold text-slate-500">Siswa Terkunci (2/2)</p>
+                    <p id="statLockedStudents" class="text-2xl font-extrabold text-slate-800">0</p>
+                </div>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4">
+                <div class="w-12 h-12 rounded-2xl bg-purple-100 text-purple-700 flex items-center justify-center text-xl"><i class="fas fa-chart-line"></i></div>
+                <div>
+                    <p class="text-xs font-semibold text-slate-500">Rata-rata Skor Objektif</p>
+                    <p id="statAvgScore" class="text-2xl font-extrabold text-slate-800">0</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabs Admin: Hasil Ujian vs Kontrol Akses Siswa -->
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="border-b border-slate-200 px-6 pt-4 flex flex-wrap items-center justify-between gap-4 bg-slate-50/70">
+                <div class="flex gap-2">
+                    <button id="adminTabResults" onclick="switchAdminTab('results')" class="px-4 py-2.5 text-sm font-bold border-b-2 border-nu-700 text-nu-800 transition">
+                        <i class="fas fa-poll-h mr-1.5"></i> Rekap Hasil Ujian
+                    </button>
+                    <button id="adminTabAccess" onclick="switchAdminTab('access')" class="px-4 py-2.5 text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-700 transition">
+                        <i class="fas fa-user-lock mr-1.5"></i> Kontrol Akses Siswa (Buka Batas 2x)
+                    </button>
+                </div>
+                <div class="pb-2 sm:pb-0">
+                    <input type="text" id="adminSearchInput" oninput="renderAdminTables()" placeholder="Cari nama atau kelas..." class="px-3.5 py-1.5 bg-white border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-nu-500 outline-none w-56">
+                </div>
+            </div>
+
+            <!-- Tabel 1: Rekap Hasil Ujian -->
+            <div id="adminResultsPane" class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                            <th class="py-3.5 px-4">No</th>
+                            <th class="py-3.5 px-4">Nama Siswa</th>
+                            <th class="py-3.5 px-4">Kelas / Absen</th>
+                            <th class="py-3.5 px-4">Waktu Selesai</th>
+                            <th class="py-3.5 px-4">Status</th>
+                            <th class="py-3.5 px-4">Skor PG/Isian (Maks 70)</th>
+                            <th class="py-3.5 px-4">Nilai Uraian (Maks 30)</th>
+                            <th class="py-3.5 px-4">Total Nilai</th>
+                            <th class="py-3.5 px-4 text-right">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminResultsTableBody" class="divide-y divide-slate-100 text-sm">
+                        <tr><td colspan="9" class="py-8 text-center text-slate-400 text-xs">Memuat data hasil ujian...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Tabel 2: Kontrol Akses Siswa -->
+            <div id="adminAccessPane" class="hidden overflow-x-auto">
+                <div class="p-4 bg-amber-50/70 border-b border-amber-100 text-xs text-amber-800 flex items-center gap-2">
+                    <i class="fas fa-info-circle text-amber-600"></i>
+                    <span>Siswa yang telah mencapai batas <strong>2/2 percobaan</strong> (baik karena selesai mengerjakan atau terkena pelanggaran pindah aplikasi) otomatis terkunci. Klik <strong>"Buka Akses"</strong> untuk mereset hitungan percobaan siswa tersebut.</span>
+                </div>
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                            <th class="py-3.5 px-4">No</th>
+                            <th class="py-3.5 px-4">Nama Siswa</th>
+                            <th class="py-3.5 px-4">Kelas</th>
+                            <th class="py-3.5 px-4">No. Absen</th>
+                            <th class="py-3.5 px-4">Jumlah Percobaan</th>
+                            <th class="py-3.5 px-4">Status Akses</th>
+                            <th class="py-3.5 px-4">Catatan Terakhir</th>
+                            <th class="py-3.5 px-4 text-right">Kontrol Admin</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminAccessTableBody" class="divide-y divide-slate-100 text-sm">
+                        <tr><td colspan="8" class="py-8 text-center text-slate-400 text-xs">Memuat data akses siswa...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="py-4 text-center text-xs text-slate-400 border-t border-slate-200/70 bg-white mt-auto">
+        &copy; 2026 SMP NU – 1 Gresik • Sistem Ujian Berbasis Komputer (CBT) Asesmen Sumatif Akhir Semester
+    </footer>
+
+    <!-- ==================== BANK SOAL & KUNCI JAWABAN (35 SOAL LENGKAP) ==================== -->
+    <script>
+        const EXAM_QUESTIONS = [
+            // --- BAGIAN A: PILIHAN GANDA BIASA (1 - 15) ---
+            {
+                id: 1,
+                type: 'pg',
+                typeLabel: 'Pilihan Ganda',
+                readingTitle: 'Bacaan 1 – Menggambar Komposisi Bentuk Geometris',
+                readingText: `Pada kegiatan pembelajaran seni rupa, siswa kelas VII diminta mengamati benda-benda yang terdapat di lingkungan sekolah. Mereka menemukan berbagai benda yang memiliki bentuk geometris, seperti papan tulis berbentuk persegi panjang, jam dinding berbentuk lingkaran, penggaris berbentuk segitiga, dan kotak penyimpanan berbentuk kubus. Bentuk-bentuk tersebut dapat dijadikan objek gambar dengan menggabungkan beberapa bidang geometris menjadi sebuah karya seni yang menarik.\n\nDalam menggambar, komposisi merupakan cara mengatur dan menata objek pada bidang gambar agar menghasilkan susunan yang harmonis. Komposisi yang baik memperhatikan keseimbangan, kesatuan, proporsi, dan penempatan objek. Seorang siswa tidak harus menggambar semua objek dengan ukuran sama, tetapi perlu mengatur posisi dan ukurannya agar gambar terlihat indah dan tidak berat sebelah.`,
+                question: 'Berdasarkan bacaan tersebut, pengertian komposisi dalam menggambar adalah ....',
+                options: {
+                    A: 'Kegiatan memberikan warna pada seluruh bidang gambar.',
+                    B: 'Pengaturan dan penataan objek gambar agar terlihat harmonis dan seimbang.',
+                    C: 'Kegiatan menggambar objek tanpa memperhatikan susunannya.',
+                    D: 'Teknik membuat gambar dengan menggunakan satu bentuk saja.'
+                },
+                answer: 'B'
+            },
+            {
+                id: 2,
+                type: 'pg',
+                typeLabel: 'Pilihan Ganda',
+                readingTitle: 'Bacaan 2 – Menerapkan Bentuk Geometris',
+                readingText: `Andi mendapat tugas menggambar suasana ruang kelas. Ia mengamati meja, kursi, lemari, papan tulis, dan jam dinding. Setelah mengamati benda-benda tersebut, Andi mencoba menyederhanakan bentuknya menjadi bangun geometris. Meja dan lemari digambarkan menggunakan bentuk balok, permukaan jam menggunakan lingkaran, sedangkan papan tulis menggunakan persegi panjang.\n\nAndi kemudian menggabungkan beberapa bentuk geometris menjadi satu komposisi gambar. Ia membuat sketsa terlebih dahulu menggunakan pensil, memperhatikan ukuran setiap objek, kemudian memberikan warna sesuai kreativitasnya. Dengan cara tersebut, gambar benda-benda di ruang kelas menjadi lebih mudah dibuat dan tetap menyerupai bentuk aslinya.`,
+                question: 'Jika Andi ingin menggambar lemari kelas menggunakan bentuk geometris sederhana, bentuk yang paling tepat digunakan adalah ....',
+                options: {
+                    A: 'Lingkaran.',
+                    B: 'Segitiga.',
+                    C: 'Balok.',
+                    D: 'Kerucut.'
+                },
+                answer: 'C'
+            },
+            {
+                id: 3,
+                type: 'pg',
+                typeLabel: 'Pilihan Ganda',
+                readingTitle: 'Bacaan 2 – Menerapkan Bentuk Geometris',
+                readingText: `Andi mendapat tugas menggambar suasana ruang kelas. Ia mengamati meja, kursi, lemari, papan tulis, dan jam dinding. Setelah mengamati benda-benda tersebut, Andi mencoba menyederhanakan bentuknya menjadi bangun geometris. Meja dan lemari digambarkan menggunakan bentuk balok, permukaan jam menggunakan lingkaran, sedangkan papan tulis menggunakan persegi panjang.\n\nAndi kemudian menggabungkan beberapa bentuk geometris menjadi satu komposisi gambar. Ia membuat sketsa terlebih dahulu menggunakan pensil, memperhatikan ukuran setiap objek, kemudian memberikan warna sesuai kreativitasnya. Dengan cara tersebut, gambar benda-benda di ruang kelas menjadi lebih mudah dibuat dan tetap menyerupai bentuk aslinya.`,
+                question: 'Manfaat utama menyederhanakan benda menjadi bentuk geometris dalam kegiatan menggambar adalah ....',
+                options: {
+                    A: 'Mempermudah proses menggambar dan memahami struktur dasar objek.',
+                    B: 'Menghilangkan seluruh bentuk asli benda.',
+                    C: 'Membuat gambar menjadi tidak beraturan.',
+                    D: 'Mengurangi kreativitas dalam menghasilkan karya seni.'
+                },
+                answer: 'A'
+            },
+            {
+                id: 4,
+                type: 'pg',
+                typeLabel: 'Pilihan Ganda',
+                readingTitle: 'Bacaan 3 – Mengenal Ragam Hias',
+                readingText: `Indonesia memiliki kekayaan seni budaya yang sangat beragam. Salah satu bentuk kekayaan tersebut adalah ragam hias yang banyak ditemukan pada kain batik, ukiran kayu, keramik, rumah adat, dan berbagai kerajinan tradisional. Ragam hias merupakan bentuk karya seni yang dibuat dengan tujuan memperindah suatu benda atau bidang melalui pengulangan dan pengembangan motif tertentu.\n\nDalam seni rupa, ragam hias memiliki beberapa jenis, di antaranya ragam hias flora, fauna, geometris, dan figuratif. Ragam hias flora mengambil inspirasi dari tumbuh-tumbuhan, ragam hias fauna berasal dari bentuk hewan, sedangkan ragam hias geometris menggunakan bentuk-bentuk seperti lingkaran, segitiga, persegi, dan garis. Motif tersebut dapat dikembangkan melalui penyederhanaan atau stilasi sesuai kreativitas pembuatnya.`,
+                question: 'Berdasarkan bacaan tersebut, fungsi utama ragam hias adalah ....',
+                options: {
+                    A: 'Mengubah fungsi benda menjadi benda elektronik.',
+                    B: 'Membuat benda menjadi lebih berat.',
+                    C: 'Menghilangkan bentuk asli suatu benda.',
+                    D: 'Memperindah benda atau bidang dengan motif tertentu.'
+                },
+                answer: 'D'
+            },
+            {
+                id: 5,
+                type: 'pg',
+                typeLabel: 'Pilihan Ganda',
+                readingTitle: 'Bacaan 3 – Mengenal Ragam Hias',
+                readingText: `Indonesia memiliki kekayaan seni budaya yang sangat beragam. Salah satu bentuk kekayaan tersebut adalah ragam hias yang banyak ditemukan pada kain batik, ukiran kayu, keramik, rumah adat, dan berbagai kerajinan tradisional. Ragam hias merupakan bentuk karya seni yang dibuat dengan tujuan memperindah suatu benda atau bidang melalui pengulangan dan pengembangan motif tertentu.\n\nDalam seni rupa, ragam hias memiliki beberapa jenis, di antaranya ragam hias flora, fauna, geometris, dan figuratif. Ragam hias flora mengambil inspirasi dari tumbuh-tumbuhan, ragam hias fauna berasal dari bentuk hewan, sedangkan ragam hias geometris menggunakan bentuk-bentuk seperti lingkaran, segitiga, persegi, dan garis. Motif tersebut dapat dikembangkan melalui penyederhanaan atau stilasi sesuai kreativitas pembuatnya.`,
+                question: 'Seorang siswa membuat motif hias pada kain dengan menggabungkan bentuk lingkaran, segitiga, persegi, dan garis berulang. Jenis ragam hias yang digunakan adalah ....',
+                options: {
+                    A: 'Flora.',
+                    B: 'Geometris.',
+                    C: 'Fauna.',
+                    D: 'Figuratif.'
+                },
+                answer: 'B'
+            },
+            {
+                id: 6,
+                type: 'pg',
+                typeLabel: 'Pilihan Ganda',
+                readingTitle: 'Bacaan 4 – Ragam Hias Flora dan Fauna',
+                readingText: `Dalam kegiatan proyek seni budaya, siswa SMP Islam Manbaul Ulum Kebomas Gresik mengadakan pengamatan terhadap lingkungan sekolah. Mereka menemukan berbagai tanaman, seperti bunga mawar, bunga sepatu, daun mangga, dan pohon palem. Selain itu, mereka juga mengamati hewan yang terdapat di sekitar lingkungan, seperti kupu-kupu, burung, ikan, dan capung. Berbagai objek tersebut dapat dijadikan inspirasi untuk membuat motif ragam hias.\n\nRagam hias flora merupakan motif yang mengambil inspirasi dari tumbuhan, sedangkan ragam hias fauna mengambil inspirasi dari hewan. Dalam pembuatannya, bentuk asli tumbuhan dan hewan dapat disederhanakan, diubah, atau dikembangkan menjadi motif dekoratif tanpa menghilangkan karakteristik utamanya. Kegiatan ini dapat melatih kreativitas sekaligus menumbuhkan kepedulian terhadap lingkungan alam.`,
+                question: 'Seorang siswa membuat motif hias dengan menggambarkan bunga melati, daun sirih, dan bunga matahari. Motif tersebut termasuk ragam hias ....',
+                options: {
+                    A: 'Flora.',
+                    B: 'Fauna.',
+                    C: 'Geometris.',
+                    D: 'Figuratif.'
+                },
+                answer: 'A'
+            },
+            {
+                id: 7,
+                type: 'pg',
+                typeLabel: 'Pilihan Ganda',
+                readingTitle: 'Bacaan 4 – Ragam Hias Flora dan Fauna',
+                readingText: `Dalam kegiatan proyek seni budaya, siswa SMP Islam Manbaul Ulum Kebomas Gresik mengadakan pengamatan terhadap lingkungan sekolah. Mereka menemukan berbagai tanaman, seperti bunga mawar, bunga sepatu, daun mangga, dan pohon palem. Selain itu, mereka juga mengamati hewan yang terdapat di sekitar lingkungan, seperti kupu-kupu, burung, ikan, dan capung. Berbagai objek tersebut dapat dijadikan inspirasi untuk membuat motif ragam hias.\n\nRagam hias flora merupakan motif yang mengambil inspirasi dari tumbuhan, sedangkan ragam hias fauna mengambil inspirasi dari hewan. Dalam pembuatannya, bentuk asli tumbuhan dan hewan dapat disederhanakan, diubah, atau dikembangkan menjadi motif dekoratif tanpa menghilangkan karakteristik utamanya. Kegiatan ini dapat melatih kreativitas sekaligus menumbuhkan kepedulian terhadap lingkungan alam.`,
+                question: 'Berikut ini kelompok objek yang tepat digunakan untuk membuat ragam hias fauna adalah ....',
+                options: {
+                    A: 'Bunga mawar, daun pisang, dan pohon kelapa.',
+                    B: 'Segitiga, lingkaran, dan persegi.',
+                    C: 'Burung merak, kupu-kupu, dan ikan.',
+                    D: 'Awan, matahari, dan gunung.'
+                },
+                answer: 'C'
+            },
+            {
+                id: 8,
+                type: 'pg',
+                typeLabel: 'Pilihan Ganda',
+                readingTitle: 'Bacaan 5 – Mengenal Macam-Macam Pensil',
+                readingText: `Pensil merupakan salah satu alat utama dalam kegiatan menggambar. Setiap pensil memiliki tingkat kekerasan dan kepekatan yang berbeda. Pensil dengan kode H memiliki karakter keras dan menghasilkan goresan yang tipis serta terang. Pensil berkode B memiliki karakter lebih lunak dan menghasilkan goresan yang lebih gelap. Sementara itu, pensil HB memiliki tingkat kekerasan dan kepekatan yang sedang.\n\nDalam kegiatan menggambar, pemilihan pensil harus disesuaikan dengan kebutuhan. Pensil 2H biasanya digunakan untuk membuat sketsa tipis dan garis awal. Pensil HB cocok untuk membuat sketsa umum, sedangkan pensil 2B, 4B, dan 6B sering digunakan untuk membuat arsiran, bayangan, dan bagian gambar yang membutuhkan warna lebih gelap.`,
+                question: 'Apabila seorang siswa ingin membuat sketsa awal yang tipis dan terang agar mudah diperbaiki, pensil yang paling tepat digunakan adalah ....',
+                options: {
+                    A: '6B.',
+                    B: '4B.',
+                    C: '2B.',
+                    D: '2H.'
+                },
+                answer: 'D'
+            },
+            {
+                id: 9,
+                type: 'pg',
+                typeLabel: 'Pilihan Ganda',
+                readingTitle: 'Bacaan 5 – Mengenal Macam-Macam Pensil',
+                readingText: `Pensil merupakan salah satu alat utama dalam kegiatan menggambar. Setiap pensil memiliki tingkat kekerasan dan kepekatan yang berbeda. Pensil dengan kode H memiliki karakter keras dan menghasilkan goresan yang tipis serta terang. Pensil berkode B memiliki karakter lebih lunak dan menghasilkan goresan yang lebih gelap. Sementara itu, pensil HB memiliki tingkat kekerasan dan kepekatan yang sedang.\n\nDalam kegiatan menggambar, pemilihan pensil harus disesuaikan dengan kebutuhan. Pensil 2H biasanya digunakan untuk membuat sketsa tipis dan garis awal. Pensil HB cocok untuk membuat sketsa umum, sedangkan pensil 2B, 4B, dan 6B sering digunakan untuk membuat arsiran, bayangan, dan bagian gambar yang membutuhkan warna lebih gelap.`,
+                question: 'Perbedaan karakteristik pensil H dan pensil B yang benar adalah ....',
+                options: {
+                    A: 'Pensil H lebih lunak dan gelap, sedangkan pensil B lebih keras dan terang.',
+                    B: 'Pensil H lebih keras dan menghasilkan goresan terang, sedangkan pensil B lebih lunak dan gelap.',
+                    C: 'Pensil H hanya digunakan untuk mewarnai, sedangkan pensil B digunakan untuk menghapus.',
+                    D: 'Pensil H dan B memiliki tingkat kepekatan yang sama.'
+                },
+                answer: 'B'
+            },
+            {
+                id: 10,
+                type: 'pg',
+                typeLabel: 'Pilihan Ganda',
+                readingTitle: 'Bacaan 6 – Langkah Menggambar Realis dengan Crayon',
+                readingText: `Menggambar realis merupakan kegiatan menggambar objek dengan menampilkan bentuk, warna, tekstur, serta pencahayaan yang mendekati keadaan sebenarnya. Salah satu alat yang dapat digunakan adalah crayon. Crayon memiliki karakter warna yang cerah dan tekstur yang khas sehingga cocok digunakan untuk menggambar buah-buahan, bunga, hewan, maupun pemandangan alam.\n\nUntuk menghasilkan gambar realis, langkah pertama adalah menentukan objek yang akan digambar dan mengamati bentuk aslinya. Selanjutnya, buatlah sketsa tipis menggunakan pensil, berikan warna dasar menggunakan crayon, kemudian tambahkan gradasi, bayangan, dan pencahayaan. Tahap terakhir adalah memperjelas detail objek agar gambar terlihat lebih nyata, memiliki volume, dan menyerupai objek sebenarnya.`,
+                question: 'Langkah pertama yang harus dilakukan sebelum menggambar realis menggunakan crayon adalah ....',
+                options: {
+                    A: 'Memberikan warna gelap pada seluruh objek.',
+                    B: 'Membuat bayangan tanpa menentukan objek.',
+                    C: 'Menentukan objek dan mengamati bentuk aslinya.',
+                    D: 'Menghapus seluruh bidang gambar.'
+                },
+                answer: 'C'
+            },
+            {
+                id: 11,
+                type: 'pg',
+                typeLabel: 'Pilihan Ganda',
+                readingTitle: 'Bacaan 6 – Langkah Menggambar Realis dengan Crayon',
+                readingText: `Menggambar realis merupakan kegiatan menggambar objek dengan menampilkan bentuk, warna, tekstur, serta pencahayaan yang mendekati keadaan sebenarnya. Salah satu alat yang dapat digunakan adalah crayon. Crayon memiliki karakter warna yang cerah dan tekstur yang khas sehingga cocok digunakan untuk menggambar buah-buahan, bunga, hewan, maupun pemandangan alam.\n\nUntuk menghasilkan gambar realis, langkah pertama adalah menentukan objek yang akan digambar dan mengamati bentuk aslinya. Selanjutnya, buatlah sketsa tipis menggunakan pensil, berikan warna dasar menggunakan crayon, kemudian tambahkan gradasi, bayangan, dan pencahayaan. Tahap terakhir adalah memperjelas detail objek agar gambar terlihat lebih nyata, memiliki volume, dan menyerupai objek sebenarnya.`,
+                question: 'Seorang siswa menggambar buah apel menggunakan crayon. Ia memberikan warna merah muda pada bagian yang terkena cahaya dan merah tua pada bagian yang gelap. Teknik tersebut bertujuan untuk ....',
+                options: {
+                    A: 'Memberikan kesan volume dan pencahayaan agar apel tampak nyata.',
+                    B: 'Menghilangkan karakteristik asli buah apel.',
+                    C: 'Membuat gambar terlihat datar tanpa dimensi.',
+                    D: 'Mengubah bentuk apel menjadi bentuk geometris.'
+                },
+                answer: 'A'
+            },
+            {
+                id: 12,
+                type: 'pg',
+                typeLabel: 'Pilihan Ganda',
+                readingTitle: 'Bacaan 7 – Pengertian Pola Organis',
+                readingText: `Dalam kehidupan sehari-hari, kita dapat menemukan berbagai bentuk yang berasal dari alam. Daun memiliki bentuk yang beragam, bunga mempunyai kelopak yang melengkung, sedangkan ombak air laut memiliki garis yang tidak beraturan. Bentuk-bentuk tersebut menjadi inspirasi dalam seni rupa dan dikenal sebagai bentuk organis karena memiliki karakter alami serta tidak selalu mengikuti aturan geometris.\n\nPola organis merupakan susunan motif yang terinspirasi dari bentuk-bentuk alam. Ciri utamanya adalah bentuk yang luwes, tidak kaku, memiliki garis lengkung, dan cenderung tidak beraturan secara geometris. Pola organis sering digunakan dalam pembuatan ragam hias, desain dekoratif, dan berbagai karya seni yang menampilkan keindahan alam.`,
+                question: 'Pengertian pola organis berdasarkan bacaan adalah ....',
+                options: {
+                    A: 'Pola yang hanya menggunakan garis lurus dan sudut tajam.',
+                    B: 'Pola yang tersusun dari bentuk persegi dan segitiga.',
+                    C: 'Pola yang selalu memiliki ukuran dan bentuk sama.',
+                    D: 'Pola yang terinspirasi dari bentuk alam dengan karakter luwes dan tidak kaku.'
+                },
+                answer: 'D'
+            },
+            {
+                id: 13,
+                type: 'pg',
+                typeLabel: 'Pilihan Ganda',
+                readingTitle: 'Bacaan 7 – Pengertian Pola Organis',
+                readingText: `Dalam kehidupan sehari-hari, kita dapat menemukan berbagai bentuk yang berasal dari alam. Daun memiliki bentuk yang beragam, bunga mempunyai kelopak yang melengkung, sedangkan ombak air laut memiliki garis yang tidak beraturan. Bentuk-bentuk tersebut menjadi inspirasi dalam seni rupa dan dikenal sebagai bentuk organis karena memiliki karakter alami serta tidak selalu mengikuti aturan geometris.\n\nPola organis merupakan susunan motif yang terinspirasi dari bentuk-bentuk alam. Ciri utamanya adalah bentuk yang luwes, tidak kaku, memiliki garis lengkung, dan cenderung tidak beraturan secara geometris. Pola organis sering digunakan dalam pembuatan ragam hias, desain dekoratif, dan berbagai karya seni yang menampilkan keindahan alam.`,
+                question: 'Berikut ini yang merupakan contoh bentuk organis adalah ....',
+                options: {
+                    A: 'Kubus, balok, dan kerucut.',
+                    B: 'Daun, bunga, ombak, dan ranting pohon.',
+                    C: 'Persegi, segitiga, dan lingkaran.',
+                    D: 'Garis vertikal, horizontal, dan diagonal.'
+                },
+                answer: 'B'
+            },
+            {
+                id: 14,
+                type: 'pg',
+                typeLabel: 'Pilihan Ganda',
+                readingTitle: 'Bacaan 8 – Jenis-Jenis Pola Organis',
+                readingText: `Seni rupa memiliki banyak bentuk pola yang terinspirasi dari lingkungan alam. Seorang seniman dapat mengambil bentuk tumbuhan sebagai inspirasi untuk membuat pola flora, seperti daun, bunga, dan batang. Selain itu, bentuk hewan seperti kupu-kupu, burung, ikan, dan hewan lainnya dapat dijadikan inspirasi pola fauna. Kedua pola tersebut termasuk pengembangan bentuk organis dalam seni rupa.\n\nSelain flora dan fauna, pola organis juga dapat mengambil inspirasi dari unsur alam lainnya, seperti awan, ombak, bebatuan, dan aliran air. Bentuk-bentuk tersebut dapat dikembangkan menjadi motif hias yang indah melalui pengulangan, penyederhanaan, dan penggayaan. Dengan menggunakan pola organis, karya seni dapat memberikan kesan alami, dinamis, dan harmonis.`,
+                question: 'Seorang siswa membuat pola hias menggunakan bentuk daun, bunga, dan batang pohon yang disusun secara berulang. Pola yang dibuat termasuk jenis pola ....',
+                options: {
+                    A: 'Flora.',
+                    B: 'Fauna.',
+                    C: 'Geometris.',
+                    D: 'Figuratif.'
+                },
+                answer: 'A'
+            },
+            {
+                id: 15,
+                type: 'pg',
+                typeLabel: 'Pilihan Ganda',
+                readingTitle: 'Bacaan 8 – Jenis-Jenis Pola Organis',
+                readingText: `Seni rupa memiliki banyak bentuk pola yang terinspirasi dari lingkungan alam. Seorang seniman dapat mengambil bentuk tumbuhan sebagai inspirasi untuk membuat pola flora, seperti daun, bunga, dan batang. Selain itu, bentuk hewan seperti kupu-kupu, burung, ikan, dan hewan lainnya dapat dijadikan inspirasi pola fauna. Kedua pola tersebut termasuk pengembangan bentuk organis dalam seni rupa.\n\nSelain flora dan fauna, pola organis juga dapat mengambil inspirasi dari unsur alam lainnya, seperti awan, ombak, bebatuan, dan aliran air. Bentuk-bentuk tersebut dapat dikembangkan menjadi motif hias yang indah melalui pengulangan, penyederhanaan, dan penggayaan. Dengan menggunakan pola organis, karya seni dapat memberikan kesan alami, dinamis, dan harmonis.`,
+                question: 'Seorang siswa membuat karya dekoratif dengan inspirasi bentuk awan, ombak laut, dan bebatuan. Berdasarkan sumber inspirasinya, pola tersebut termasuk pola organis yang berasal dari ....',
+                options: {
+                    A: 'Bangun ruang.',
+                    B: 'Bentuk geometris.',
+                    C: 'Unsur alam.',
+                    D: 'Benda buatan manusia.'
+                },
+                answer: 'C'
+            },
+
+            // --- BAGIAN B: PILIHAN GANDA KOMPLEKS (16 - 20) ---
+            {
+                id: 16,
+                type: 'pgk',
+                typeLabel: 'Pilihan Ganda Kompleks (Pilih 3 Jawaban)',
+                readingTitle: 'Menggambar Komposisi dan Menerapkan Bentuk Geometris',
+                readingText: `Dalam pembelajaran seni rupa, siswa kelas VII mendapat tugas membuat gambar komposisi benda-benda yang terdapat di dalam ruang kelas. Mereka mengamati meja, kursi, lemari, papan tulis, dan jam dinding. Setelah melakukan pengamatan, siswa mencoba menyederhanakan bentuk benda tersebut menjadi bentuk geometris seperti kubus, balok, lingkaran, segitiga, dan persegi panjang.\n\nDalam proses menggambar, siswa harus memperhatikan penataan objek agar terlihat harmonis dan seimbang. Mereka juga perlu memperhatikan ukuran, posisi, jarak, serta kesatuan antarobjek. Dengan menerapkan bentuk geometris, kegiatan menggambar benda menjadi lebih mudah dan terarah.`,
+                question: 'Berdasarkan bacaan tersebut, pilihlah 3 pernyataan yang benar tentang komposisi dan penerapan bentuk geometris:',
+                options: {
+                    A: 'Komposisi merupakan pengaturan objek gambar agar terlihat harmonis dan seimbang.',
+                    B: 'Bentuk geometris hanya dapat digunakan untuk menggambar tumbuhan dan hewan.',
+                    C: 'Meja dan lemari dapat disederhanakan menggunakan bentuk balok.',
+                    D: 'Dalam membuat komposisi gambar, ukuran dan posisi objek tidak perlu diperhatikan.',
+                    E: 'Lingkaran, segitiga, dan persegi panjang merupakan contoh bentuk geometris.'
+                },
+                answer: ['A', 'C', 'E']
+            },
+            {
+                id: 17,
+                type: 'pgk',
+                typeLabel: 'Pilihan Ganda Kompleks (Pilih 3 Jawaban)',
+                readingTitle: 'Mengenal Ragam Hias Flora dan Fauna',
+                readingText: `Indonesia memiliki kekayaan seni budaya yang sangat beragam. Salah satunya adalah ragam hias yang dapat ditemukan pada kain batik, ukiran kayu, keramik, dan berbagai kerajinan tradisional. Ragam hias merupakan karya seni yang bertujuan memperindah suatu benda atau bidang dengan menggunakan motif tertentu.\n\nRagam hias flora mengambil inspirasi dari bentuk tumbuh-tumbuhan, seperti bunga, daun, dan batang. Ragam hias fauna mengambil inspirasi dari bentuk hewan, seperti burung, kupu-kupu, ikan, dan naga. Bentuk flora dan fauna dapat dikembangkan melalui penyederhanaan atau stilasi sehingga menghasilkan motif yang lebih menarik dan artistik.`,
+                question: 'Berdasarkan bacaan tersebut, pilihlah 3 pernyataan yang benar:',
+                options: {
+                    A: 'Ragam hias flora menggunakan inspirasi bentuk tumbuh-tumbuhan.',
+                    B: 'Ragam hias fauna menggunakan inspirasi bentuk hewan.',
+                    C: 'Motif bunga mawar, daun mangga, dan bunga melati termasuk ragam hias fauna.',
+                    D: 'Ragam hias dapat digunakan untuk memperindah kain batik dan ukiran kayu.',
+                    E: 'Ragam hias tidak boleh mengalami pengembangan atau penyederhanaan bentuk.'
+                },
+                answer: ['A', 'B', 'D']
+            },
+            {
+                id: 18,
+                type: 'pgk',
+                typeLabel: 'Pilihan Ganda Kompleks (Pilih 3 Jawaban)',
+                readingTitle: 'Macam-Macam Pensil dan Menggambar Realis dengan Crayon',
+                readingText: `Dalam kegiatan menggambar, pemilihan alat sangat berpengaruh terhadap hasil karya. Pensil memiliki beberapa jenis berdasarkan tingkat kekerasan dan kepekatan, seperti H, HB, 2B, 4B, dan 6B. Pensil H menghasilkan goresan tipis dan terang, pensil HB memiliki karakter sedang, sedangkan pensil B lebih lunak dan menghasilkan goresan gelap.\n\nSelain pensil, crayon juga dapat digunakan untuk menghasilkan gambar realis. Langkah menggambar realis dimulai dengan menentukan objek, membuat sketsa, memberikan warna dasar, menambahkan gradasi dan bayangan, kemudian memperjelas detail. Teknik gradasi membantu menghasilkan perpindahan warna secara bertahap sehingga gambar terlihat memiliki volume dan mendekati bentuk aslinya.`,
+                question: 'Berdasarkan bacaan tersebut, pilihlah 3 pernyataan yang benar:',
+                options: {
+                    A: 'Pensil 2H dapat digunakan untuk membuat sketsa awal yang tipis.',
+                    B: 'Pensil 6B menghasilkan goresan lebih terang daripada pensil 2H.',
+                    C: 'Pensil HB dapat digunakan untuk membuat sketsa umum.',
+                    D: 'Gradasi warna dapat membantu memberikan kesan volume pada gambar realis.',
+                    E: 'Langkah pertama menggambar realis adalah memberikan bayangan sebelum menentukan objek.'
+                },
+                answer: ['A', 'C', 'D']
+            },
+            {
+                id: 19,
+                type: 'pgk',
+                typeLabel: 'Pilihan Ganda Kompleks (Pilih 3 Jawaban)',
+                readingTitle: 'Pengertian dan Jenis Pola Organis',
+                readingText: `Di lingkungan sekitar, terdapat berbagai bentuk alami yang dapat dijadikan inspirasi dalam berkarya seni rupa. Daun, bunga, kupu-kupu, burung, ombak, dan awan memiliki bentuk yang tidak selalu beraturan secara geometris. Bentuk-bentuk tersebut memiliki garis lengkung, luwes, dan tidak kaku sehingga dapat dikembangkan menjadi pola organis.\n\nPola organis merupakan pola yang terinspirasi dari bentuk alam. Jenis pola organis dapat dikembangkan berdasarkan bentuk flora, fauna, dan unsur alam lainnya. Pola flora mengambil inspirasi dari tumbuhan, pola fauna berasal dari hewan, sedangkan pola alam dapat mengambil inspirasi dari awan, air, ombak, dan bebatuan.`,
+                question: 'Berdasarkan bacaan tersebut, pilihlah 3 pernyataan yang benar:',
+                options: {
+                    A: 'Pola organis memiliki karakteristik alami, luwes, dan tidak kaku.',
+                    B: 'Pola organis hanya tersusun dari persegi, segitiga, dan lingkaran.',
+                    C: 'Motif bunga dan daun termasuk pola organis jenis flora.',
+                    D: 'Motif burung dan kupu-kupu termasuk pola organis jenis fauna.',
+                    E: 'Pola organis tidak memiliki hubungan dengan bentuk-bentuk alam.'
+                },
+                answer: ['A', 'C', 'D']
+            },
+            {
+                id: 20,
+                type: 'pgk',
+                typeLabel: 'Pilihan Ganda Kompleks (Pilih 3 Jawaban)',
+                readingTitle: 'Warna Primer, Sekunder, Tersier, dan Psikologi Warna',
+                readingText: `Warna merupakan salah satu unsur penting dalam seni rupa karena dapat memperindah karya sekaligus memberikan kesan tertentu. Dalam teori warna pigmen tradisional, warna primer terdiri atas merah, kuning, dan biru. Warna sekunder dihasilkan dari pencampuran dua warna primer, seperti merah dan kuning menghasilkan jingga, kuning dan biru menghasilkan hijau, serta biru dan merah menghasilkan ungu. Warna tersier diperoleh dari pencampuran warna primer dengan warna sekunder yang berdekatan.\n\nSelain memahami kelompok warna, seorang seniman juga perlu mengenal psikologi warna. Warna merah sering memberikan kesan berani dan bersemangat, biru memberikan kesan tenang, kuning memberikan kesan ceria, sedangkan hijau memberikan kesan alami dan segar. Pemilihan warna yang tepat dapat membantu menyampaikan pesan dalam sebuah poster atau lukisan.`,
+                question: 'Berdasarkan bacaan tersebut, pilihlah 3 pernyataan yang benar:',
+                options: {
+                    A: 'Merah, kuning, dan biru termasuk warna primer.',
+                    B: 'Warna hijau merupakan hasil pencampuran warna merah dan kuning.',
+                    C: 'Warna jingga dihasilkan dari pencampuran warna merah dan kuning.',
+                    D: 'Warna biru sering memberikan kesan tenang dan damai.',
+                    E: 'Warna merah sering dikaitkan dengan keberanian dan semangat.'
+                },
+                // Catatan: A, C, D, E semuanya benar sesuai teks; pilihan 3 mana pun dari {A,C,D,E} bernilai penuh
+                answer: ['A', 'C', 'D', 'E'],
+                requiredSelectCount: 3
+            },
+
+            // --- BAGIAN C: BENAR ATAU SALAH (21 - 25) ---
+            {
+                id: 21,
+                type: 'tf',
+                typeLabel: 'Benar atau Salah',
+                readingTitle: 'Pengertian Pola Organis',
+                readingText: `Pola organis merupakan pola seni rupa yang terinspirasi dari bentuk-bentuk alam, seperti tumbuhan, hewan, awan, dan aliran air. Bentuk organis biasanya memiliki karakteristik alami dan tidak selalu mengikuti aturan bentuk geometris.\n\nDalam kehidupan sehari-hari, pola organis dapat ditemukan pada motif batik, ukiran kayu, hiasan keramik, dan berbagai karya dekoratif. Bentuknya dapat dikembangkan sesuai kreativitas seniman sehingga menghasilkan karya yang indah dan menarik.`,
+                question: 'Pernyataan: "Pola organis merupakan pola yang terinspirasi dari bentuk alam dan memiliki karakteristik alami."',
+                answer: 'Benar'
+            },
+            {
+                id: 22,
+                type: 'tf',
+                typeLabel: 'Benar atau Salah',
+                readingTitle: 'Ciri-Ciri Pola Organis',
+                readingText: `Dalam menggambar pola organis, seorang siswa dapat mengamati bentuk daun, bunga, kupu-kupu, dan ombak laut. Bentuk-bentuk tersebut memiliki garis yang cenderung melengkung, tidak kaku, dan memiliki variasi bentuk yang berbeda-beda.\n\nCiri khas pola organis adalah bentuknya menyerupai objek alam, bersifat luwes, dan tidak harus memiliki ukuran atau susunan yang sama. Hal tersebut berbeda dengan pola geometris yang lebih banyak menggunakan bentuk teratur seperti persegi, segitiga, dan lingkaran.`,
+                question: 'Pernyataan: "Pola organis memiliki ciri-ciri kaku, selalu menggunakan garis lurus, dan hanya terdiri atas bentuk persegi serta segitiga."',
+                answer: 'Salah'
+            },
+            {
+                id: 23,
+                type: 'tf',
+                typeLabel: 'Benar atau Salah',
+                readingTitle: 'Jenis-Jenis Pola Organis',
+                readingText: `Pola organis dapat dikembangkan berdasarkan berbagai objek yang terdapat di lingkungan alam. Pola flora mengambil inspirasi dari tumbuhan, seperti bunga, daun, dan batang pohon. Pola fauna mengambil inspirasi dari hewan, seperti burung, ikan, dan kupu-kupu.\n\nSelain itu, terdapat pola yang terinspirasi dari unsur alam lainnya, seperti awan, ombak, air, dan bebatuan. Berbagai bentuk tersebut dapat digunakan sebagai motif hias untuk menghasilkan karya seni rupa yang menarik.`,
+                question: 'Pernyataan: "Pola flora terinspirasi dari tumbuhan, sedangkan pola fauna terinspirasi dari bentuk hewan."',
+                answer: 'Benar'
+            },
+            {
+                id: 24,
+                type: 'tf',
+                typeLabel: 'Benar atau Salah',
+                readingTitle: 'Langkah-Langkah Membuat Pola Organis',
+                readingText: `Sebelum membuat pola organis, seorang siswa perlu menentukan tema atau objek yang akan digambar. Misalnya, siswa memilih tema tumbuhan dengan objek bunga dan daun. Selanjutnya, siswa melakukan pengamatan terhadap bentuk objek, membuat sketsa, dan mengembangkan bentuk sesuai kreativitasnya.\n\nSetelah sketsa selesai, siswa dapat memperjelas garis, mengatur pengulangan motif, serta memberikan warna agar karya terlihat lebih menarik. Proses tersebut harus dilakukan secara bertahap agar pola yang dihasilkan terlihat rapi dan harmonis.`,
+                question: 'Pernyataan: "Langkah pertama dalam membuat pola organis adalah memberikan warna pada bidang gambar sebelum menentukan tema dan membuat sketsa."',
+                answer: 'Salah'
+            },
+            {
+                id: 25,
+                type: 'tf',
+                typeLabel: 'Benar atau Salah',
+                readingTitle: 'Penerapan Pola Organis dalam Karya Seni',
+                readingText: `Siswa kelas VII mendapatkan tugas membuat karya dekoratif dengan tema keindahan alam. Mereka memilih bentuk bunga, daun, kupu-kupu, dan burung sebagai sumber inspirasi. Bentuk-bentuk tersebut kemudian disusun menjadi pola hias yang menarik pada bidang kertas gambar.\n\nDalam proses pembuatannya, siswa melakukan penyederhanaan bentuk atau stilasi tanpa menghilangkan karakteristik utama objek. Mereka juga memperhatikan pengulangan motif, keseimbangan susunan, dan pemilihan warna agar karya terlihat indah dan harmonis.`,
+                question: 'Pernyataan: "Pola organis dapat diterapkan dalam karya dekoratif dengan menggunakan teknik stilasi, pengulangan motif, dan pengaturan komposisi."',
+                answer: 'Benar'
+            },
+
+            // --- BAGIAN D: MENJODOHKAN (26 - 30) ---
+            {
+                id: 26,
+                type: 'match',
+                typeLabel: 'Menjodohkan (Pola Organis)',
+                readingTitle: 'Petunjuk Menjodohkan (Nomor 26 - 30)',
+                readingText: `Pola organis merupakan salah satu bentuk pola dalam seni rupa yang terinspirasi dari bentuk-bentuk alam. Pola ini dapat ditemukan pada tumbuhan, hewan, dan unsur alam lainnya. Jodohkan pernyataan berikut dengan pilihan jawaban (A - F) yang paling tepat!`,
+                question: 'Pola seni rupa yang terinspirasi dari bentuk-bentuk alam seperti tumbuhan, hewan, dan lingkungan alam.',
+                matchOptions: {
+                    A: 'A. Pola fauna',
+                    B: 'B. Menentukan tema atau objek gambar',
+                    C: 'C. Pola geometris',
+                    D: 'D. Pola organis',
+                    E: 'E. Pola flora',
+                    F: 'F. Bentuk alami, luwes, dan tidak kaku'
+                },
+                answer: 'D'
+            },
+            {
+                id: 27,
+                type: 'match',
+                typeLabel: 'Menjodohkan (Pola Organis)',
+                readingTitle: 'Petunjuk Menjodohkan (Nomor 26 - 30)',
+                readingText: `Pola organis merupakan salah satu bentuk pola dalam seni rupa yang terinspirasi dari bentuk-bentuk alam. Pola ini dapat ditemukan pada tumbuhan, hewan, dan unsur alam lainnya. Jodohkan pernyataan berikut dengan pilihan jawaban (A - F) yang paling tepat!`,
+                question: 'Ciri-ciri pola organis yang memiliki bentuk alami, luwes, tidak kaku, dan banyak menggunakan garis lengkung.',
+                matchOptions: {
+                    A: 'A. Pola fauna',
+                    B: 'B. Menentukan tema atau objek gambar',
+                    C: 'C. Pola geometris',
+                    D: 'D. Pola organis',
+                    E: 'E. Pola flora',
+                    F: 'F. Bentuk alami, luwes, dan tidak kaku'
+                },
+                answer: 'F'
+            },
+            {
+                id: 28,
+                type: 'match',
+                typeLabel: 'Menjodohkan (Pola Organis)',
+                readingTitle: 'Petunjuk Menjodohkan (Nomor 26 - 30)',
+                readingText: `Pola organis merupakan salah satu bentuk pola dalam seni rupa yang terinspirasi dari bentuk-bentuk alam. Pola ini dapat ditemukan pada tumbuhan, hewan, dan unsur alam lainnya. Jodohkan pernyataan berikut dengan pilihan jawaban (A - F) yang paling tepat!`,
+                question: 'Jenis pola organis yang mengambil inspirasi dari bunga, daun, batang pohon, dan akar.',
+                matchOptions: {
+                    A: 'A. Pola fauna',
+                    B: 'B. Menentukan tema atau objek gambar',
+                    C: 'C. Pola geometris',
+                    D: 'D. Pola organis',
+                    E: 'E. Pola flora',
+                    F: 'F. Bentuk alami, luwes, dan tidak kaku'
+                },
+                answer: 'E'
+            },
+            {
+                id: 29,
+                type: 'match',
+                typeLabel: 'Menjodohkan (Pola Organis)',
+                readingTitle: 'Petunjuk Menjodohkan (Nomor 26 - 30)',
+                readingText: `Pola organis merupakan salah satu bentuk pola dalam seni rupa yang terinspirasi dari bentuk-bentuk alam. Pola ini dapat ditemukan pada tumbuhan, hewan, dan unsur alam lainnya. Jodohkan pernyataan berikut dengan pilihan jawaban (A - F) yang paling tepat!`,
+                question: 'Jenis pola organis yang mengambil inspirasi dari burung, kupu-kupu, ikan, dan hewan lainnya.',
+                matchOptions: {
+                    A: 'A. Pola fauna',
+                    B: 'B. Menentukan tema atau objek gambar',
+                    C: 'C. Pola geometris',
+                    D: 'D. Pola organis',
+                    E: 'E. Pola flora',
+                    F: 'F. Bentuk alami, luwes, dan tidak kaku'
+                },
+                answer: 'A'
+            },
+            {
+                id: 30,
+                type: 'match',
+                typeLabel: 'Menjodohkan (Pola Organis)',
+                readingTitle: 'Petunjuk Menjodohkan (Nomor 26 - 30)',
+                readingText: `Pola organis merupakan salah satu bentuk pola dalam seni rupa yang terinspirasi dari bentuk-bentuk alam. Pola ini dapat ditemukan pada tumbuhan, hewan, dan unsur alam lainnya. Jodohkan pernyataan berikut dengan pilihan jawaban (A - F) yang paling tepat!`,
+                question: 'Tahapan awal dalam membuat pola organis sebelum menggambar sketsa dan memberikan warna.',
+                matchOptions: {
+                    A: 'A. Pola fauna',
+                    B: 'B. Menentukan tema atau objek gambar',
+                    C: 'C. Pola geometris',
+                    D: 'D. Pola organis',
+                    E: 'E. Pola flora',
+                    F: 'F. Bentuk alami, luwes, dan tidak kaku'
+                },
+                answer: 'B'
+            },
+
+            // --- BAGIAN E: URAIAN (31 - 35) ---
+            {
+                id: 31,
+                type: 'essay',
+                typeLabel: 'Soal Uraian',
+                readingTitle: 'Menggambar Komposisi Bentuk Geometris',
+                readingText: `Dalam pembelajaran seni rupa, siswa kelas VII diminta menggambar benda-benda di dalam ruang kelas, seperti meja, kursi, lemari, papan tulis, dan jam dinding. Benda-benda tersebut dapat disederhanakan menjadi bentuk geometris seperti kubus, balok, lingkaran, segitiga, dan persegi panjang.\n\nDalam menggambar, siswa harus memperhatikan komposisi agar objek terlihat harmonis dan seimbang. Penempatan, ukuran, dan jarak antarobjek juga perlu diperhatikan agar menghasilkan gambar yang menarik.`,
+                question: 'Jelaskan pengertian komposisi gambar dan sebutkan tiga contoh penerapan bentuk geometris dalam kehidupan sehari-hari!',
+                answerKeyText: 'Komposisi gambar adalah cara mengatur letak, ukuran, dan jarak objek agar gambar terlihat seimbang dan menarik. Tiga contoh bentuk geometris: (1) Meja berbentuk balok, (2) Jam dinding berbentuk lingkaran, (3) Lemari berbentuk balok.'
+            },
+            {
+                id: 32,
+                type: 'essay',
+                typeLabel: 'Soal Uraian',
+                readingTitle: 'Mengenal Ragam Hias Flora dan Fauna',
+                readingText: `Indonesia memiliki kekayaan seni budaya berupa ragam hias yang dapat ditemukan pada kain batik, ukiran kayu, keramik, dan berbagai kerajinan tradisional. Ragam hias dibuat untuk memperindah suatu benda atau bidang dengan motif tertentu.\n\nRagam hias flora mengambil inspirasi dari tumbuhan, seperti bunga dan daun. Ragam hias fauna mengambil inspirasi dari hewan, seperti burung, kupu-kupu, dan ikan.`,
+                question: 'Jelaskan perbedaan ragam hias flora dan fauna beserta contohnya!',
+                answerKeyText: 'Ragam hias flora adalah hiasan yang mengambil bentuk tumbuhan, contohnya bunga dan daun. Ragam hias fauna adalah hiasan yang mengambil bentuk hewan, contohnya burung, kupu-kupu, dan ikan.'
+            },
+            {
+                id: 33,
+                type: 'essay',
+                typeLabel: 'Soal Uraian',
+                readingTitle: 'Macam-Macam Pensil dan Menggambar Realis dengan Crayon',
+                readingText: `Dalam menggambar, pensil memiliki karakteristik berbeda. Pensil H menghasilkan goresan tipis dan terang, HB memiliki tingkat kekerasan sedang, sedangkan pensil B lebih lunak dan menghasilkan goresan gelap. Pensil 2B, 4B, dan 6B sering digunakan untuk membuat arsiran dan bayangan.\n\nMenggambar realis menggunakan crayon bertujuan menghasilkan gambar yang menyerupai objek sebenarnya. Prosesnya dimulai dari menentukan objek, membuat sketsa, memberikan warna dasar, membuat gradasi, menambahkan bayangan, dan memperjelas detail gambar.`,
+                question: 'Jelaskan perbedaan pensil H, HB, dan B serta urutan langkah menggambar realis menggunakan crayon!',
+                answerKeyText: 'Perbedaan pensil: Pensil H menghasilkan goresan tipis dan terang; Pensil HB menghasilkan goresan sedang; Pensil B menghasilkan goresan lebih tebal dan gelap. Urutan menggambar realis dengan crayon: (1) Menentukan objek gambar, (2) Membuat sketsa, (3) Memberikan warna dasar, (4) Membuat gradasi warna, (5) Menambahkan bayangan, (6) Memperjelas detail gambar.'
+            },
+            {
+                id: 34,
+                type: 'essay',
+                typeLabel: 'Soal Uraian',
+                readingTitle: 'Pengertian, Ciri-Ciri, dan Jenis Pola Organis',
+                readingText: `Pola organis merupakan pola seni rupa yang terinspirasi dari bentuk-bentuk alam, seperti tumbuhan, hewan, awan, ombak, dan bebatuan. Pola ini memiliki karakteristik alami, luwes, tidak kaku, dan cenderung menggunakan garis lengkung.\n\nPola organis terdiri atas pola flora yang mengambil inspirasi dari tumbuhan, pola fauna yang berasal dari hewan, dan pola alam yang terinspirasi dari unsur alam lainnya. Pembuatannya dimulai dengan menentukan tema, mengamati objek, membuat sketsa, mengembangkan motif, dan memberikan warna.`,
+                question: 'Jelaskan pengertian, tiga ciri-ciri, dan jenis-jenis pola organis beserta contohnya!',
+                answerKeyText: 'Pengertian: Pola organis adalah pola hias yang terinspirasi dari bentuk alam. Tiga ciri-ciri: (1) Bentuknya alami, (2) Banyak menggunakan garis lengkung, (3) Tidak kaku dan terlihat luwes. Jenis-jenis: Flora (motif bunga dan daun), Fauna (motif burung dan kupu-kupu), Alam (motif awan, ombak, dan bebatuan).'
+            },
+            {
+                id: 35,
+                type: 'essay',
+                typeLabel: 'Soal Uraian',
+                readingTitle: 'Warna Primer, Sekunder, Tersier, dan Psikologi Warna',
+                readingText: `Dalam seni rupa, warna merupakan unsur penting untuk memperindah karya. Warna primer terdiri atas merah, kuning, dan biru. Warna sekunder merupakan hasil pencampuran dua warna primer, seperti jingga, hijau, dan ungu. Warna tersier diperoleh dari pencampuran warna primer dengan warna sekunder yang berdekatan.\n\nWarna juga memiliki pengaruh psikologis terhadap perasaan manusia. Merah memberikan kesan berani dan semangat, biru memberikan kesan tenang, kuning memberikan kesan ceria, sedangkan hijau memberikan kesan alami dan segar.`,
+                question: 'Sebutkan warna primer, sekunder, dan tersier serta jelaskan makna psikologi warna merah, biru, kuning, dan hijau!',
+                answerKeyText: 'Warna primer: merah, kuning, dan biru. Warna sekunder: jingga, hijau, dan ungu. Warna tersier: merah-jingga, kuning-jingga, kuning-hijau, biru-hijau, biru-ungu, dan merah-ungu. Makna psikologi warna: Merah = berani dan semangat; Biru = tenang dan damai; Kuning = ceria dan gembira; Hijau = alami, segar, dan menenangkan.'
+            }
+        ];
+    </script>
+
+    <!-- ==================== FIREBASE & LOGIKA APLIKASI UTAMA ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Konfigurasi Firebase dari environment
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'smp-nu1-gresik-cbt';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+
+        let app, auth, db;
+        let currentUser = null;
+        let isFirebaseReady = false;
+
+        // State Aplikasi
+        let currentRole = 'student'; // 'student' | 'admin'
+        let isExamActive = false;
+        let currentQuestionIndex = 0; // 0 .. 34
+        let studentAnswers = {}; // { 1: 'B', 16: ['A','C','E'], 21: 'Benar', 26: 'D', 31: '...' }
+        let currentStudentSession = null; // { key, name, className, absent, attemptNumber }
+        let examTimerInterval = null;
+        let remainingSeconds = 60 * 60; // 60 menit = 3600 detik
+        let isSubmitting = false;
+
+        // State Admin (Real-time data dari Firestore)
+        let allStudentsAccess = [];
+        let allExamResults = [];
+        let selectedDetailResultId = null;
+
+        // ==================== INISIALISASI FIREBASE ====================
+        async function initFirebase() {
+            const statusDot = document.getElementById('dbStatusDot');
+            const statusText = document.getElementById('dbStatusText');
+
+            if (!firebaseConfig) {
+                statusDot.className = 'w-2 h-2 rounded-full bg-red-500';
+                statusText.textContent = 'Konfigurasi DB Tidak Ditemukan';
+                return;
+            }
+
+            try {
+                app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                currentUser = auth.currentUser;
+                isFirebaseReady = true;
+
+                statusDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+                statusText.textContent = 'Database Terhubung';
+            } catch (error) {
+                console.error("Firebase init error:", error);
+                statusDot.className = 'w-2 h-2 rounded-full bg-red-500';
+                statusText.textContent = 'Gagal Koneksi DB';
+            }
+        }
+
+        // ==================== MODAL HELPER (PENGGANTI ALERT/CONFIRM) ====================
+        window.showCustomModal = function({ title, message, type = 'info', showCancel = false, confirmText = 'Mengerti', onConfirm = null }) {
+            const modal = document.getElementById('customModal');
+            const header = document.getElementById('modalHeader');
+            const icon = document.getElementById('modalIcon');
+            const titleEl = document.getElementById('modalTitle');
+            const msgEl = document.getElementById('modalMessage');
+            const cancelBtn = document.getElementById('modalCancelBtn');
+            const confirmBtn = document.getElementById('modalConfirmBtn');
+
+            titleEl.textContent = title;
+            msgEl.innerHTML = message;
+            confirmBtn.textContent = confirmText;
+
+            if (type === 'danger') {
+                header.className = 'px-6 py-4 bg-red-600 text-white flex items-center gap-3';
+                icon.className = 'fas fa-exclamation-triangle text-xl text-gold-400';
+                confirmBtn.className = 'px-5 py-2 rounded-xl text-sm font-semibold bg-red-600 text-white hover:bg-red-700 transition shadow-sm';
+            } else if (type === 'warning') {
+                header.className = 'px-6 py-4 bg-amber-600 text-white flex items-center gap-3';
+                icon.className = 'fas fa-lock text-xl text-white';
+                confirmBtn.className = 'px-5 py-2 rounded-xl text-sm font-semibold bg-amber-600 text-white hover:bg-amber-700 transition shadow-sm';
+            } else {
+                header.className = 'px-6 py-4 bg-nu-700 text-white flex items-center gap-3';
+                icon.className = 'fas fa-info-circle text-xl text-gold-400';
+                confirmBtn.className = 'px-5 py-2 rounded-xl text-sm font-semibold bg-nu-700 text-white hover:bg-nu-800 transition shadow-sm';
+            }
+
+            if (showCancel) {
+                cancelBtn.classList.remove('hidden');
+            } else {
+                cancelBtn.classList.add('hidden');
+            }
+
+            const closeModal = () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            };
+
+            cancelBtn.onclick = closeModal;
+            confirmBtn.onclick = () => {
+                closeModal();
+                if (typeof onConfirm === 'function') onConfirm();
+            };
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        // ==================== LOGIN ROLE SWITCHER ====================
+        window.switchLoginRole = function(role) {
+            currentRole = role;
+            const tabStudent = document.getElementById('tabStudentBtn');
+            const tabAdmin = document.getElementById('tabAdminBtn');
+            const formStudent = document.getElementById('studentLoginForm');
+            const formAdmin = document.getElementById('adminLoginForm');
+
+            if (role === 'student') {
+                tabStudent.className = 'py-2.5 px-4 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 bg-white text-nu-800 shadow-sm';
+                tabAdmin.className = 'py-2.5 px-4 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 text-slate-500 hover:text-slate-700';
+                formStudent.classList.remove('hidden');
+                formAdmin.classList.add('hidden');
+            } else {
+                tabAdmin.className = 'py-2.5 px-4 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 bg-white text-nu-800 shadow-sm';
+                tabStudent.className = 'py-2.5 px-4 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 text-slate-500 hover:text-slate-700';
+                formAdmin.classList.remove('hidden');
+                formStudent.classList.add('hidden');
+            }
+        };
+
+        window.toggleAdminPass = function() {
+            const input = document.getElementById('adminPasswordInput');
+            const icon = document.getElementById('adminEyeIcon');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'fas fa-eye-slash';
+            } else {
+                input.type = 'password';
+                icon.className = 'fas fa-eye';
+            }
+        };
+
+        // Normalisasi ID unik siswa berdasarkan Nama + Kelas + No Absen
+        function buildStudentKey(name, className, absent) {
+            const cleanName = name.trim().toLowerCase().replace(/[^a-z0-9]/g, '_');
+            const cleanClass = className.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+            const cleanAbsent = String(parseInt(absent, 10));
+            return `${cleanClass}_${cleanAbsent}_${cleanName}`;
+        }
+
+        // ==================== PROSES LOGIN SISWA & CEK BATAS 2X ====================
+        document.getElementById('studentLoginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!isFirebaseReady || !currentUser) {
+                showCustomModal({
+                    title: 'Koneksi Belum Siap',
+                    message: 'Sedang menghubungkan ke database server. Silakan tunggu beberapa detik dan coba lagi.',
+                    type: 'warning'
+                });
+                return;
+            }
+
+            const name = document.getElementById('studentName').value.trim();
+            const className = document.getElementById('studentClass').value.trim().toUpperCase();
+            const absent = document.getElementById('studentAbsent').value.trim();
+
+            if (!name || !className || !absent) return;
+
+            const startBtn = document.getElementById('startExamBtn');
+            startBtn.disabled = true;
+            startBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Memeriksa Akses...';
+
+            try {
+                const studentKey = buildStudentKey(name, className, absent);
+                const studentAccessRef = doc(db, 'artifacts', appId, 'public', 'data', 'student_access', studentKey);
+                const accessSnap = await getDoc(studentAccessRef);
+
+                let currentAttempts = 0;
+                if (accessSnap.exists()) {
+                    currentAttempts = accessSnap.data().attempts || 0;
+                }
+
+                // Cek apakah sudah mencapai batas maksimal 2 kali
+                if (currentAttempts >= 2) {
+                    showCustomModal({
+                        title: 'Akses Ujian Terkunci (Batas 2x Habis)',
+                        message: `Maaf <strong>${name}</strong> (Kelas ${className}, Absen ${absent}), Anda sudah menggunakan seluruh kesempatan mengerjakan ujian sebanyak <strong>2 kali</strong>.<br><br>Silakan hubungi <strong>Guru / Admin SMP NU – 1 Gresik</strong> untuk membuka kembali akses ujian Anda.`,
+                        type: 'warning'
+                    });
+                    startBtn.disabled = false;
+                    startBtn.innerHTML = '<span>Mulai Kerjakan Ujian</span> <i class="fas fa-arrow-right"></i>';
+                    return;
+                }
+
+                // Tambah hitungan percobaan saat sesi dimulai (sehingga jika keluar/curang tetap terhitung 1x percobaan)
+                const newAttemptCount = currentAttempts + 1;
+                await setDoc(studentAccessRef, {
+                    studentKey,
+                    name,
+                    className,
+                    absent: parseInt(absent, 10),
+                    attempts: newAttemptCount,
+                    lastStatus: 'Sedang Mengerjakan',
+                    updatedAt: new Date().toISOString()
+                }, { merge: true });
+
+                // Simpan sesi aktif siswa
+                currentStudentSession = {
+                    key: studentKey,
+                    name,
+                    className,
+                    absent: parseInt(absent, 10),
+                    attemptNumber: newAttemptCount
+                };
+
+                // Sembunyikan banner pelanggaran lama & mulai ujian
+                document.getElementById('violationBanner').classList.add('hidden');
+                startStudentExam();
+            } catch (err) {
+                console.error("Login student error:", err);
+                showCustomModal({
+                    title: 'Terjadi Kesalahan',
+                    message: 'Gagal memverifikasi data siswa ke server. Periksa koneksi internet Anda.',
+                    type: 'danger'
+                });
+            } finally {
+                startBtn.disabled = false;
+                startBtn.innerHTML = '<span>Mulai Kerjakan Ujian</span> <i class="fas fa-arrow-right"></i>';
+            }
+        });
+
+        // ==================== KEAMANAN ANTI-CURANG (STRICT FOCUS LOCK) ====================
+        function handleSecurityViolation(reason) {
+            if (!isExamActive || isSubmitting) return;
+
+            // Hentikan ujian segera
+            isExamActive = false;
+            clearInterval(examTimerInterval);
+
+            // Catat status pelanggaran di Firestore (tanpa memblokir UI)
+            if (isFirebaseReady && currentUser && currentStudentSession) {
+                const accessRef = doc(db, 'artifacts', appId, 'public', 'data', 'student_access', currentStudentSession.key);
+                updateDoc(accessRef, {
+                    lastStatus: `Dikeluarkan (${reason}) - Percobaan ${currentStudentSession.attemptNumber}/2`,
+                    updatedAt: new Date().toISOString()
+                }).catch(e => console.error(e));
+            }
+
+            // Reset state lokal
+            studentAnswers = {};
+            currentQuestionIndex = 0;
+            const failedAttempt = currentStudentSession ? currentStudentSession.attemptNumber : 1;
+            currentStudentSession = null;
+
+            // Kembalikan tampilan ke halaman login
+            document.getElementById('examView').classList.add('hidden');
+            document.getElementById('examHeaderControls').classList.add('hidden');
+            document.getElementById('examHeaderControls').classList.remove('flex');
+            document.getElementById('loginView').classList.remove('hidden');
+
+            // Tampilkan banner peringatan di halaman login
+            const banner = document.getElementById('violationBanner');
+            const bannerText = document.getElementById('violationBannerText');
+            banner.classList.remove('hidden');
+            bannerText.innerHTML = `Anda terdeteksi <strong>${reason}</strong> saat ujian berlangsung. Aplikasi ujian otomatis ditutup dan Anda dikembalikan ke halaman login. (Kesempatan terpakai: <strong>${failedAttempt} dari 2 kali</strong>).`;
+
+            // Keluar fullscreen jika sedang aktif
+            if (document.fullscreenElement) {
+                document.exitFullscreen().catch(() => {});
+            }
+        }
+
+        // Listener 1: Berpindah tab atau meminimalkan / membuka aplikasi lain (visibilitychange)
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden && isExamActive && !isSubmitting) {
+                handleSecurityViolation('berpindah tab / membuka aplikasi lain');
+            }
+        });
+
+        // Listener 2: Jendela kehilangan fokus (membuka aplikasi lain / split screen / notifikasi pop-up)
+        window.addEventListener('blur', () => {
+            if (isExamActive && !isSubmitting) {
+                handleSecurityViolation('keluar dari fokus aplikasi ujian');
+            }
+        });
+
+        // Blokir klik kanan & shortcut keyboard berbahaya saat ujian aktif
+        document.addEventListener('contextmenu', (e) => {
+            if (isExamActive) e.preventDefault();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (!isExamActive) return;
+            if ((e.ctrlKey || e.metaKey) && ['c', 'v', 'x', 'u', 's', 'p', 't', 'n', 'w'].includes(e.key.toLowerCase())) {
+                e.preventDefault();
+            }
+            if (e.key === 'F12' || (e.altKey && e.key === 'Tab')) {
+                e.preventDefault();
+            }
+        });
+
+        // ==================== MEMULAI UJIAN & TIMER 60 MENIT ====================
+        function startStudentExam() {
+            studentAnswers = {};
+            currentQuestionIndex = 0;
+            remainingSeconds = 60 * 60; // 60 menit
+            isExamActive = true;
+            isSubmitting = false;
+
+            // Tampilkan UI Ujian
+            document.getElementById('loginView').classList.add('hidden');
+            document.getElementById('completedView').classList.add('hidden');
+            document.getElementById('examView').classList.remove('hidden');
+
+            // Header Info
+            const headerControls = document.getElementById('examHeaderControls');
+            headerControls.classList.remove('hidden');
+            headerControls.classList.add('flex');
+            document.getElementById('headerStudentName').textContent = currentStudentSession.name;
+            document.getElementById('headerStudentClass').textContent = `Kelas ${currentStudentSession.className} • Absen ${currentStudentSession.absent}`;
+            document.getElementById('attemptBadge').textContent = `Percobaan ${currentStudentSession.attemptNumber}/2`;
+
+            // Coba masuk mode layar penuh (opsional, jika didukung browser)
+            if (document.documentElement.requestFullscreen) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            }
+
+            renderQuestionGrid();
+            renderCurrentQuestion();
+            startCountdownTimer();
+        }
+
+        function startCountdownTimer() {
+            clearInterval(examTimerInterval);
+            updateTimerDisplay();
+
+            examTimerInterval = setInterval(() => {
+                if (!isExamActive) {
+                    clearInterval(examTimerInterval);
+                    return;
+                }
+                remainingSeconds--;
+                updateTimerDisplay();
+
+                if (remainingSeconds <= 0) {
+                    clearInterval(examTimerInterval);
+                    submitExamToDatabase(true); // Waktu habis -> kirim otomatis
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const mins = Math.floor(Math.max(0, remainingSeconds) / 60);
+            const secs = Math.max(0, remainingSeconds) % 60;
+            const formatted = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            const displayEl = document.getElementById('timerDisplay');
+            displayEl.textContent = formatted;
+
+            if (remainingSeconds <= 300) {
+                displayEl.classList.remove('text-gold-400');
+                displayEl.classList.add('text-red-400');
+            } else {
+                displayEl.classList.add('text-gold-400');
+                displayEl.classList.remove('text-red-400');
+            }
+        }
+
+        // ==================== RENDER SOAL & NAVIGASI ====================
+        function isQuestionAnswered(qId) {
+            const ans = studentAnswers[qId];
+            if (ans === undefined || ans === null) return false;
+            if (Array.isArray(ans)) return ans.length > 0;
+            if (typeof ans === 'string') return ans.trim().length > 0;
+            return false;
+        }
+
+        function renderQuestionGrid() {
+            const grid = document.getElementById('questionGrid');
+            grid.innerHTML = '';
+
+            let answeredTotal = 0;
+            EXAM_QUESTIONS.forEach((q, idx) => {
+                const answered = isQuestionAnswered(q.id);
+                if (answered) answeredTotal++;
+
+                const isActive = idx === currentQuestionIndex;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = q.id;
+                btn.onclick = () => {
+                    currentQuestionIndex = idx;
+                    renderCurrentQuestion();
+                    renderQuestionGrid();
+                };
+
+                let classes = 'h-9 rounded-xl text-xs font-bold transition flex items-center justify-center ';
+                if (isActive) {
+                    classes += 'border-2 border-gold-500 bg-gold-50 text-nu-900 shadow-sm scale-105';
+                } else if (answered) {
+                    classes += 'bg-nu-600 text-white hover:bg-nu-700';
+                } else {
+                    classes += 'bg-slate-100 text-slate-600 border border-slate-300 hover:bg-slate-200';
+                }
+                btn.className = classes;
+                grid.appendChild(btn);
+            });
+
+            document.getElementById('answeredCountText').textContent = answeredTotal;
+        }
+
+        function renderCurrentQuestion() {
+            const q = EXAM_QUESTIONS[currentQuestionIndex];
+            document.getElementById('questionNumberBadge').textContent = `Soal No. ${q.id}`;
+            document.getElementById('questionTypeBadge').textContent = q.typeLabel;
+
+            const container = document.getElementById('questionContainer');
+            let html = '';
+
+            // Teks Literasi / Bacaan
+            if (q.readingText) {
+                html += `
+                    <div class="bg-nu-50/70 border border-nu-200 rounded-2xl p-4 sm:p-5 space-y-2">
+                        <div class="flex items-center gap-2 text-nu-800 font-bold text-xs uppercase tracking-wider">
+                            <i class="fas fa-book-open text-nu-600"></i>
+                            <span>${q.readingTitle}</span>
+                        </div>
+                        <div class="text-sm text-slate-700 leading-relaxed space-y-2">
+                            ${q.readingText.split('\n\n').map(p => `<p>${p}</p>`).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Pertanyaan
+            html += `<div class="text-base font-bold text-slate-800 leading-relaxed">${q.id}. ${q.question}</div>`;
+
+            // Input Jawaban sesuai tipe soal
+            if (q.type === 'pg') {
+                const selected = studentAnswers[q.id] || '';
+                html += `<div class="space-y-2.5">`;
+                for (const [key, text] of Object.entries(q.options)) {
+                    const isChecked = selected === key;
+                    html += `
+                        <label onclick="selectPG(${q.id}, '${key}')" class="flex items-start gap-3.5 p-3.5 rounded-2xl border-2 cursor-pointer transition ${isChecked ? 'border-nu-600 bg-nu-50/80 shadow-sm' : 'border-slate-200 hover:border-nu-300 bg-white'}">
+                            <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 mt-0.5 ${isChecked ? 'bg-nu-700 text-white' : 'bg-slate-100 text-slate-600'}">${key}</span>
+                            <span class="text-sm text-slate-700 font-medium leading-relaxed">${text}</span>
+                        </label>
+                    `;
+                }
+                html += `</div>`;
+            } else if (q.type === 'pgk') {
+                const selectedArr = studentAnswers[q.id] || [];
+                html += `<p class="text-xs font-semibold text-nu-700 bg-nu-50 px-3 py-1.5 rounded-lg inline-block"><i class="fas fa-check-square mr-1"></i> Centang tepat 3 pernyataan yang benar (Terpilih: ${selectedArr.length}/3)</p>`;
+                html += `<div class="space-y-2.5">`;
+                for (const [key, text] of Object.entries(q.options)) {
+                    const isChecked = selectedArr.includes(key);
+                    html += `
+                        <label onclick="togglePGK(${q.id}, '${key}')" class="flex items-start gap-3.5 p-3.5 rounded-2xl border-2 cursor-pointer transition ${isChecked ? 'border-nu-600 bg-nu-50/80 shadow-sm' : 'border-slate-200 hover:border-nu-300 bg-white'}">
+                            <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 mt-0.5 ${isChecked ? 'bg-nu-700 text-white' : 'bg-slate-100 text-slate-600'}">
+                                ${isChecked ? '<i class="fas fa-check"></i>' : key}
+                            </span>
+                            <span class="text-sm text-slate-700 font-medium leading-relaxed"><strong>${key}.</strong> ${text}</span>
+                        </label>
+                    `;
+                }
+                html += `</div>`;
+            } else if (q.type === 'tf') {
+                const selected = studentAnswers[q.id] || '';
+                html += `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">`;
+                ['Benar', 'Salah'].forEach(opt => {
+                    const isChecked = selected === opt;
+                    html += `
+                        <label onclick="selectTF(${q.id}, '${opt}')" class="flex items-center justify-center gap-3 p-4 rounded-2xl border-2 cursor-pointer transition font-bold text-sm ${isChecked ? 'border-nu-600 bg-nu-700 text-white shadow-md' : 'border-slate-200 hover:border-nu-300 bg-white text-slate-700'}">
+                            <i class="fas ${opt === 'Benar' ? 'fa-check-circle' : 'fa-times-circle'} text-lg"></i>
+                            <span>${opt}</span>
+                        </label>
+                    `;
+                });
+                html += `</div>`;
+            } else if (q.type === 'match') {
+                const selected = studentAnswers[q.id] || '';
+                html += `
+                    <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-3">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600">Pilih Pasangan Jawaban (Kolom B):</label>
+                        <select onchange="selectMatch(${q.id}, this.value)" class="w-full p-3 bg-white border-2 border-slate-300 focus:border-nu-600 rounded-xl text-sm font-semibold text-slate-800 outline-none">
+                            <option value="">-- Pilih Jawaban yang Sesuai --</option>
+                            ${Object.entries(q.matchOptions).map(([k, v]) => `<option value="${k}" ${selected === k ? 'selected' : ''}>${v}</option>`).join('')}
+                        </select>
+                    </div>
+                `;
+            } else if (q.type === 'essay') {
+                const currentText = studentAnswers[q.id] || '';
+                html += `
+                    <div class="space-y-2">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600">Tulis Jawaban Uraian Anda di Bawah Ini:</label>
+                        <textarea id="essayInput_${q.id}" rows="5" oninput="updateEssay(${q.id}, this.value)" placeholder="Ketik jawaban Anda secara lengkap, jelas, dan rapi..." class="w-full p-4 bg-white border-2 border-slate-300 focus:border-nu-600 rounded-2xl text-sm text-slate-800 leading-relaxed outline-none transition">${currentText}</textarea>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = html;
+
+            // Atur tombol navigasi bawah
+            const prevBtn = document.getElementById('prevQuestionBtn');
+            const nextBtn = document.getElementById('nextQuestionBtn');
+            const submitBtn = document.getElementById('submitExamBtn');
+
+            prevBtn.disabled = currentQuestionIndex === 0;
+
+            // Tombol KIRIM JAWABAN hanya muncul di nomor terakhir (No. 35 / index 34)
+            if (currentQuestionIndex === EXAM_QUESTIONS.length - 1) {
+                nextBtn.classList.add('hidden');
+                submitBtn.classList.remove('hidden');
+            } else {
+                nextBtn.classList.remove('hidden');
+                submitBtn.classList.add('hidden');
+            }
+        }
+
+        // Handler Interaksi Jawaban Siswa
+        window.selectPG = function(qId, key) {
+            studentAnswers[qId] = key;
+            renderCurrentQuestion();
+            renderQuestionGrid();
+        };
+
+        window.togglePGK = function(qId, key) {
+            let arr = studentAnswers[qId] ? [...studentAnswers[qId]] : [];
+            if (arr.includes(key)) {
+                arr = arr.filter(item => item !== key);
+            } else {
+                if (arr.length >= 3) {
+                    // Ganti pilihan paling awal jika sudah 3
+                    arr.shift();
+                }
+                arr.push(key);
+            }
+            studentAnswers[qId] = arr.sort();
+            renderCurrentQuestion();
+            renderQuestionGrid();
+        };
+
+        window.selectTF = function(qId, val) {
+            studentAnswers[qId] = val;
+            renderCurrentQuestion();
+            renderQuestionGrid();
+        };
+
+        window.selectMatch = function(qId, val) {
+            studentAnswers[qId] = val;
+            renderQuestionGrid();
+        };
+
+        window.updateEssay = function(qId, val) {
+            studentAnswers[qId] = val;
+            renderQuestionGrid();
+        };
+
+        window.navigateQuestion = function(step) {
+            const nextIdx = currentQuestionIndex + step;
+            if (nextIdx >= 0 && nextIdx < EXAM_QUESTIONS.length) {
+                currentQuestionIndex = nextIdx;
+                renderCurrentQuestion();
+                renderQuestionGrid();
+            }
+        };
+
+        // ==================== PENILAIAN OTOMATIS & PENGIRIMAN JAWABAN ====================
+        function calculateObjectiveScore(answers) {
+            // Total 30 soal objektif (No. 1-15 PG, 16-20 PGK, 21-25 B/S, 26-30 Menjodohkan)
+            // Bobot objektif = 70 poin (masing-masing ~2.333 poin, dibulatkan 2 desimal), Uraian = 30 poin -> Total 100
+            let correctUnits = 0;
+
+            EXAM_QUESTIONS.forEach(q => {
+                if (q.type === 'pg' || q.type === 'tf' || q.type === 'match') {
+                    if (answers[q.id] === q.answer) {
+                        correctUnits += 1;
+                    }
+                } else if (q.type === 'pgk') {
+                    const userArr = Array.isArray(answers[q.id]) ? answers[q.id] : [];
+                    if (userArr.length > 0) {
+                        const validMatches = userArr.filter(item => q.answer.includes(item)).length;
+                        const required = q.requiredSelectCount || q.answer.length;
+                        correctUnits += (validMatches / required);
+                    }
+                }
+            });
+
+            const objectiveScore = Math.round(((correctUnits / 30) * 70) * 10) / 10;
+            return objectiveScore;
+        }
+
+        window.confirmSubmitExam = function() {
+            const unansweredCount = EXAM_QUESTIONS.filter(q => !isQuestionAnswered(q.id)).length;
+            const warningText = unansweredCount > 0
+                ? `Masih ada <strong>${unansweredCount} soal</strong> yang belum Anda jawab. Apakah Anda yakin ingin mengirim jawaban sekarang?`
+                : `Semua soal telah terjawab. Apakah Anda yakin ingin mengakhiri ujian dan mengirim jawaban ke server?`;
+
+            showCustomModal({
+                title: 'Konfirmasi Kirim Jawaban',
+                message: warningText,
+                type: 'info',
+                showCancel: true,
+                confirmText: 'Ya, Kirim Sekarang',
+                onConfirm: () => submitExamToDatabase(false)
+            });
+        };
+
+        async function submitExamToDatabase(isAutoTimeout = false) {
+            if (isSubmitting || !currentStudentSession) return;
+            isSubmitting = true;
+            isExamActive = false;
+            clearInterval(examTimerInterval);
+
+            const submitBtn = document.getElementById('submitExamBtn');
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Mengirim...';
+            }
+
+            try {
+                const objectiveScore = calculateObjectiveScore(studentAnswers);
+                const submittedAt = new Date().toISOString();
+
+                // Simpan hasil ujian ke koleksi publik 'exam_results'
+                const resultsCol = collection(db, 'artifacts', appId, 'public', 'data', 'exam_results');
+                await addDoc(resultsCol, {
+                    studentKey: currentStudentSession.key,
+                    name: currentStudentSession.name,
+                    className: currentStudentSession.className,
+                    absent: currentStudentSession.absent,
+                    attemptNumber: currentStudentSession.attemptNumber,
+                    answersJson: JSON.stringify(studentAnswers),
+                    objectiveScore: objectiveScore,
+                    essayScore: 0,
+                    totalScore: objectiveScore,
+                    isEssayGraded: false,
+                    submitType: isAutoTimeout ? 'Waktu Habis (Otomatis)' : 'Selesai Normal',
+                    submittedAt: submittedAt
+                });
+
+                // Perbarui status akses siswa di Firestore
+                const accessRef = doc(db, 'artifacts', appId, 'public', 'data', 'student_access', currentStudentSession.key);
+                await updateDoc(accessRef, {
+                    lastStatus: `Selesai (${isAutoTimeout ? 'Waktu Habis' : 'Terkirim'}) - Percobaan ${currentStudentSession.attemptNumber}/2`,
+                    updatedAt: submittedAt
+                });
+
+                // Keluar fullscreen jika aktif
+                if (document.fullscreenElement) {
+                    document.exitFullscreen().catch(() => {});
+                }
+
+                // Tampilkan layar konfirmasi selesai (TANPA menampilkan kunci jawaban / skor kepada siswa)
+                document.getElementById('completedStudentName').textContent = currentStudentSession.name;
+                document.getElementById('completedStudentClass').textContent = `Kelas ${currentStudentSession.className} • Absen ${currentStudentSession.absent}`;
+
+                document.getElementById('examView').classList.add('hidden');
+                document.getElementById('examHeaderControls').classList.add('hidden');
+                document.getElementById('examHeaderControls').classList.remove('flex');
+                document.getElementById('completedView').classList.remove('hidden');
+
+                currentStudentSession = null;
+                studentAnswers = {};
+            } catch (err) {
+                console.error("Submit exam error:", err);
+                isSubmitting = false;
+                isExamActive = true;
+                showCustomModal({
+                    title: 'Gagal Mengirim Jawaban',
+                    message: 'Terjadi gangguan jaringan saat mengirim jawaban. Silakan klik tombol Kirim Jawaban kembali.',
+                    type: 'danger'
+                });
+            } finally {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> <span>Kirim Jawaban</span>';
+                }
+            }
+        }
+
+        window.returnToHomeFromCompleted = function() {
+            document.getElementById('completedView').classList.add('hidden');
+            document.getElementById('loginView').classList.remove('hidden');
+            document.getElementById('studentLoginForm').reset();
+        };
+
+        // ==================== LOGIKA ADMIN & REAL-TIME LISTENER ====================
+        let unsubscribeResults = null;
+        let unsubscribeAccess = null;
+
+        document.getElementById('adminLoginForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const pass = document.getElementById('adminPasswordInput').value;
+
+            if (pass === 'sminusa123') {
+                document.getElementById('adminPasswordInput').value = '';
+                document.getElementById('violationBanner').classList.add('hidden');
+                document.getElementById('loginView').classList.add('hidden');
+                document.getElementById('adminView').classList.remove('hidden');
+                subscribeAdminData();
+            } else {
+                showCustomModal({
+                    title: 'Password Salah',
+                    message: 'Password administrator yang Anda masukkan tidak sesuai. Silakan coba lagi.',
+                    type: 'danger'
+                });
+            }
+        });
+
+        window.logoutAdmin = function() {
+            if (unsubscribeResults) unsubscribeResults();
+            if (unsubscribeAccess) unsubscribeAccess();
+            document.getElementById('adminView').classList.add('hidden');
+            document.getElementById('loginView').classList.remove('hidden');
+        };
+
+        function subscribeAdminData() {
+            if (!isFirebaseReady || !currentUser) return;
+
+            // Listener 1: Rekap Hasil Ujian
+            const resultsCol = collection(db, 'artifacts', appId, 'public', 'data', 'exam_results');
+            unsubscribeResults = onSnapshot(resultsCol, (snapshot) => {
+                allExamResults = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                allExamResults.sort((a, b) => new Date(b.submittedAt) - new Date(a.submittedAt));
+                updateAdminStats();
+                renderAdminTables();
+            }, (error) => {
+                console.error("Error fetching exam_results:", error);
+            });
+
+            // Listener 2: Kontrol Akses Siswa
+            const accessCol = collection(db, 'artifacts', appId, 'public', 'data', 'student_access');
+            unsubscribeAccess = onSnapshot(accessCol, (snapshot) => {
+                allStudentsAccess = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                allStudentsAccess.sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0));
+                updateAdminStats();
+                renderAdminTables();
+            }, (error) => {
+                console.error("Error fetching student_access:", error);
+            });
+        }
+
+        function updateAdminStats() {
+            document.getElementById('statTotalStudents').textContent = allStudentsAccess.length;
+            document.getElementById('statTotalSubmissions').textContent = allExamResults.length;
+
+            const lockedCount = allStudentsAccess.filter(s => (s.attempts || 0) >= 2).length;
+            document.getElementById('statLockedStudents').textContent = lockedCount;
+
+            if (allExamResults.length > 0) {
+                const sumObj = allExamResults.reduce((acc, r) => acc + (Number(r.objectiveScore) || 0), 0);
+                document.getElementById('statAvgScore').textContent = (sumObj / allExamResults.length).toFixed(1);
+            } else {
+                document.getElementById('statAvgScore').textContent = '0';
+            }
+        }
+
+        window.switchAdminTab = function(tab) {
+            const tabRes = document.getElementById('adminTabResults');
+            const tabAcc = document.getElementById('adminTabAccess');
+            const paneRes = document.getElementById('adminResultsPane');
+            const paneAcc = document.getElementById('adminAccessPane');
+
+            if (tab === 'results') {
+                tabRes.className = 'px-4 py-2.5 text-sm font-bold border-b-2 border-nu-700 text-nu-800 transition';
+                tabAcc.className = 'px-4 py-2.5 text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-700 transition';
+                paneRes.classList.remove('hidden');
+                paneAcc.classList.add('hidden');
+            } else {
+                tabAcc.className = 'px-4 py-2.5 text-sm font-bold border-b-2 border-nu-700 text-nu-800 transition';
+                tabRes.className = 'px-4 py-2.5 text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-700 transition';
+                paneAcc.classList.remove('hidden');
+                paneRes.classList.add('hidden');
+            }
+        };
+
+        window.renderAdminTables = function() {
+            const queryText = (document.getElementById('adminSearchInput').value || '').toLowerCase();
+
+            // 1. Render Tabel Hasil Ujian
+            const resBody = document.getElementById('adminResultsTableBody');
+            const filteredResults = allExamResults.filter(r =>
+                (r.name || '').toLowerCase().includes(queryText) ||
+                (r.className || '').toLowerCase().includes(queryText)
+            );
+
+            if (filteredResults.length === 0) {
+                resBody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-slate-400 text-xs">Belum ada data hasil ujian yang sesuai.</td></tr>`;
+            } else {
+                resBody.innerHTML = filteredResults.map((r, idx) => {
+                    const dateStr = r.submittedAt ? new Date(r.submittedAt).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' }) : '-';
+                    const objScore = Number(r.objectiveScore || 0).toFixed(1);
+                    const essScore = Number(r.essayScore || 0).toFixed(1);
+                    const totScore = Number(r.totalScore || 0).toFixed(1);
+
+                    return `
+                        <tr class="hover:bg-slate-50/80 transition">
+                            <td class="py-3.5 px-4 font-semibold text-slate-500">${idx + 1}</td>
+                            <td class="py-3.5 px-4 font-bold text-slate-800">${r.name}</td>
+                            <td class="py-3.5 px-4 text-slate-600"><span class="px-2 py-0.5 bg-slate-100 rounded font-semibold text-xs">${r.className}</span> • Absen ${r.absent}</td>
+                            <td class="py-3.5 px-4 text-xs text-slate-500">${dateStr}</td>
+                            <td class="py-3.5 px-4"><span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-nu-100 text-nu-800">Ke-${r.attemptNumber || 1}</span></td>
+                            <td class="py-3.5 px-4 font-bold text-nu-700">${objScore}</td>
+                            <td class="py-3.5 px-4 font-semibold text-slate-700">${r.isEssayGraded ? essScore : '<span class="text-amber-600 text-xs">Belum Dinilai</span>'}</td>
+                            <td class="py-3.5 px-4 font-extrabold text-base text-slate-900">${totScore}</td>
+                            <td class="py-3.5 px-4 text-right">
+                                <button onclick="openDetailModal('${r.id}')" class="px-3 py-1.5 bg-nu-700 hover:bg-nu-800 text-white text-xs font-bold rounded-lg transition shadow-sm">
+                                    <i class="fas fa-eye mr-1"></i> Detail & Nilai
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            // 2. Render Tabel Kontrol Akses Siswa
+            const accBody = document.getElementById('adminAccessTableBody');
+            const filteredAccess = allStudentsAccess.filter(s =>
+                (s.name || '').toLowerCase().includes(queryText) ||
+                (s.className || '').toLowerCase().includes(queryText)
+            );
+
+            if (filteredAccess.length === 0) {
+                accBody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400 text-xs">Belum ada siswa yang tercatat login.</td></tr>`;
+            } else {
+                accBody.innerHTML = filteredAccess.map((s, idx) => {
+                    const attempts = s.attempts || 0;
+                    const isLocked = attempts >= 2;
+                    return `
+                        <tr class="hover:bg-slate-50/80 transition">
+                            <td class="py-3.5 px-4 font-semibold text-slate-500">${idx + 1}</td>
+                            <td class="py-3.5 px-4 font-bold text-slate-800">${s.name}</td>
+                            <td class="py-3.5 px-4 font-semibold text-slate-700">${s.className}</td>
+                            <td class="py-3.5 px-4 text-slate-600">${s.absent}</td>
+                            <td class="py-3.5 px-4 font-extrabold ${isLocked ? 'text-red-600' : 'text-nu-700'}">${attempts} / 2</td>
+                            <td class="py-3.5 px-4">
+                                ${isLocked
+                                    ? '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-red-100 text-red-700"><i class="fas fa-lock mr-1"></i>Terkunci</span>'
+                                    : '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700"><i class="fas fa-unlock mr-1"></i>Aktif</span>'
+                                }
+                            </td>
+                            <td class="py-3.5 px-4 text-xs text-slate-500">${s.lastStatus || '-'}</td>
+                            <td class="py-3.5 px-4 text-right">
+                                <button onclick="resetStudentAccess('${s.id}', '${s.name.replace(/'/g, "\\'")}')" class="px-3.5 py-1.5 ${isLocked ? 'bg-amber-600 hover:bg-amber-700 text-white' : 'bg-slate-200 hover:bg-slate-300 text-slate-700'} text-xs font-bold rounded-lg transition shadow-sm">
+                                    <i class="fas fa-unlock-alt mr-1"></i> Buka Akses (Reset 0)
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+        };
+
+        // Reset Batas Pengerjaan Siswa oleh Admin
+        window.resetStudentAccess = function(studentKey, studentName) {
+            showCustomModal({
+                title: 'Buka Akses Ujian Siswa',
+                message: `Apakah Anda yakin ingin membuka kembali akses ujian untuk siswa <strong>${studentName}</strong>? Hitungan percobaan akan direset menjadi <strong>0/2</strong> sehingga siswa dapat login kembali.`,
+                type: 'warning',
+                showCancel: true,
+                confirmText: 'Ya, Buka Akses',
+                onConfirm: async () => {
+                    try {
+                        const accessRef = doc(db, 'artifacts', appId, 'public', 'data', 'student_access', studentKey);
+                        await updateDoc(accessRef, {
+                            attempts: 0,
+                            lastStatus: 'Akses Dibuka Ulang oleh Admin',
+                            updatedAt: new Date().toISOString()
+                        });
+                    } catch (err) {
+                        console.error("Reset access error:", err);
+                    }
+                }
+            });
+        };
+
+        // ==================== MODAL DETAIL LEMBAR JAWABAN & KUNCI JAWABAN (ADMIN) ====================
+        window.openDetailModal = function(resultId) {
+            const record = allExamResults.find(r => r.id === resultId);
+            if (!record) return;
+
+            selectedDetailResultId = resultId;
+            document.getElementById('detailStudentInfo').textContent = `${record.name} • Kelas ${record.className} • No. Absen ${record.absent} • Skor Objektif: ${record.objectiveScore}`;
+            document.getElementById('manualEssayScoreInput').value = record.essayScore || 0;
+
+            let parsedAnswers = {};
+            try {
+                parsedAnswers = JSON.parse(record.answersJson || '{}');
+            } catch (e) {}
+
+            const contentEl = document.getElementById('detailModalContent');
+            contentEl.innerHTML = EXAM_QUESTIONS.map(q => {
+                const userAns = parsedAnswers[q.id];
+                let statusBadge = '';
+                let answerDetailHtml = '';
+
+                if (q.type === 'pg' || q.type === 'tf' || q.type === 'match') {
+                    const isCorrect = userAns === q.answer;
+                    statusBadge = isCorrect
+                        ? '<span class="px-2 py-0.5 bg-emerald-100 text-emerald-700 rounded text-xs font-bold">Benar</span>'
+                        : '<span class="px-2 py-0.5 bg-red-100 text-red-700 rounded text-xs font-bold">Salah</span>';
+                    answerDetailHtml = `
+                        <div class="grid grid-cols-2 gap-2 text-xs mt-2">
+                            <div class="p-2 rounded-lg bg-slate-100">Jawaban Siswa: <strong>${userAns || '<em>Kosong</em>'}</strong></div>
+                            <div class="p-2 rounded-lg bg-emerald-50 text-emerald-900">Kunci Jawaban: <strong>${q.answer}</strong></div>
+                        </div>
+                    `;
+                } else if (q.type === 'pgk') {
+                    const arr = Array.isArray(userAns) ? userAns : [];
+                    const validCount = arr.filter(x => q.answer.includes(x)).length;
+                    statusBadge = `<span class="px-2 py-0.5 bg-blue-100 text-blue-800 rounded text-xs font-bold">Benar ${validCount}/3</span>`;
+                    answerDetailHtml = `
+                        <div class="grid grid-cols-2 gap-2 text-xs mt-2">
+                            <div class="p-2 rounded-lg bg-slate-100">Jawaban Siswa: <strong>${arr.length ? arr.join(', ') : '<em>Kosong</em>'}</strong></div>
+                            <div class="p-2 rounded-lg bg-emerald-50 text-emerald-900">Kunci Jawaban: <strong>${q.answer.join(', ')}</strong></div>
+                        </div>
+                    `;
+                } else if (q.type === 'essay') {
+                    statusBadge = '<span class="px-2 py-0.5 bg-purple-100 text-purple-800 rounded text-xs font-bold">Uraian</span>';
+                    answerDetailHtml = `
+                        <div class="space-y-2 text-xs mt-2">
+                            <div class="p-3 rounded-xl bg-slate-100 border border-slate-200">
+                                <span class="block font-bold text-slate-600 mb-1">Jawaban Siswa:</span>
+                                <p class="text-slate-800 whitespace-pre-wrap">${userAns || '<em>Tidak dijawab</em>'}</p>
+                            </div>
+                            <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950">
+                                <span class="block font-bold text-emerald-800 mb-1">Kunci Jawaban Master Soal:</span>
+                                <p>${q.answerKeyText}</p>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                return `
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <span class="font-bold text-xs text-nu-800">No. ${q.id} (${q.typeLabel})</span>
+                            ${statusBadge}
+                        </div>
+                        <p class="text-xs text-slate-700 font-medium">${q.question}</p>
+                        ${answerDetailHtml}
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('detailModal').classList.remove('hidden');
+            document.getElementById('detailModal').classList.add('flex');
+        };
+
+        window.closeDetailModal = function() {
+            document.getElementById('detailModal').classList.add('hidden');
+            document.getElementById('detailModal').classList.remove('flex');
+            selectedDetailResultId = null;
+        };
+
+        document.getElementById('saveEssayScoreBtn').addEventListener('click', async () => {
+            if (!selectedDetailResultId) return;
+            const record = allExamResults.find(r => r.id === selectedDetailResultId);
+            if (!record) return;
+
+            const essayScore = Math.min(30, Math.max(0, Number(document.getElementById('manualEssayScoreInput').value) || 0));
+            const totalScore = Math.round(((Number(record.objectiveScore) || 0) + essayScore) * 10) / 10;
+
+            try {
+                const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'exam_results', selectedDetailResultId);
+                await updateDoc(docRef, {
+                    essayScore: essayScore,
+                    totalScore: totalScore,
+                    isEssayGraded: true
+                });
+                closeDetailModal();
+            } catch (err) {
+                console.error("Save essay score error:", err);
+            }
+        });
+
+        // ==================== EXPORT CSV UNTUK GURU ====================
+        window.exportResultsCSV = function() {
+            if (allExamResults.length === 0) {
+                showCustomModal({
+                    title: 'Data Kosong',
+                    message: 'Belum ada data hasil ujian siswa yang dapat diekspor.',
+                    type: 'info'
+                });
+                return;
+            }
+
+            const headers = ['No', 'Nama Siswa', 'Kelas', 'No Absen', 'Percobaan Ke', 'Waktu Selesai', 'Skor Objektif (Maks 70)', 'Skor Uraian (Maks 30)', 'Total Nilai Akhir'];
+            const rows = allExamResults.map((r, i) => [
+                i + 1,
+                `"${(r.name || '').replace(/"/g, '""')}"`,
+                `"${r.className || ''}"`,
+                r.absent || '',
+                r.attemptNumber || 1,
+                `"${r.submittedAt ? new Date(r.submittedAt).toLocaleString('id-ID') : ''}"`,
+                r.objectiveScore || 0,
+                r.essayScore || 0,
+                r.totalScore || 0
+            ]);
+
+            const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `Rekap_Nilai_ASAS1_SeniRupa_SMP_NU1_Gresik.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        };
+
+        // Jalankan inisialisasi saat halaman dimuat
+        window.addEventListener('DOMContentLoaded', initFirebase);
+    </script>
+</body>
+</html>
